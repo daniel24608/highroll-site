@@ -175,7 +175,7 @@ h2 { font: 800 clamp(30px, 4.6vw, 54px)/1 var(--display); text-transform: upperc
 #dice canvas.d3 { position: absolute; left: 50%; top: 50%; width: min(100vw, 900px); height: min(84vh, 680px); transform: translate(-50%, -52%); pointer-events: none; opacity: 0; transition: opacity .6s, transform .9s cubic-bezier(.6,0,.2,1); }
 #dice.three canvas.d3 { opacity: 1; }
 .die { visibility: hidden; }
-#dice.fallback .die { visibility: visible; }
+
 #intro.open #dice canvas.d3 { opacity: 0; transform: translate(-50%, -52%) scale(2.2); }
 #intro .t span { display: inline-block; }
 #intro.rolling:not(.won) .t { color: var(--muted); }
@@ -697,7 +697,7 @@ html.locked, html.locked body { overflow: hidden; }
     });
     document.getElementById("skip").addEventListener("click", enter);
     dice.focus({ preventScroll: true });
-    setTimeout(function () { if (!window.__dice3d && !rolled) dice.classList.add("fallback"); }, 12000);   // flat dice only if the 3D ones never arrive
+    setTimeout(function () { if (!window.__dice3d && !rolled) enter(); }, 7000);   // if the 3D dice never arrive, go straight to the site
   })();
 
   /* counter: 14M messages a second since page open */
@@ -826,7 +826,7 @@ html.locked, html.locked body { overflow: hidden; }
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
 
 const intro = document.getElementById("intro"), btn = document.getElementById("dice");
-if (intro && intro.isConnected && intro.classList.contains("show") && !intro.classList.contains("rolling")) { try { init(); } catch (e) { console.warn("3D dice unavailable", e); btn.classList.add("fallback"); } }
+if (intro && intro.isConnected && intro.classList.contains("show") && !intro.classList.contains("rolling")) { try { init(); } catch (e) { console.warn("3D dice unavailable", e); document.getElementById("skip").click(); } }
 
 function init() {
   const canvas = document.createElement("canvas"); canvas.className = "d3"; canvas.setAttribute("aria-hidden", "true"); btn.appendChild(canvas);
