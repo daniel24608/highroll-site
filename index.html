@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Daniel Hu</title>
-<meta name="description" content="Daniel Hu builds machine learning and data systems and measures whether they are right. Data Science at the University of Michigan, class of 2027.">
+<meta name="description" content="Daniel Hu builds AI systems that catch their own mistakes. Data Science at the University of Michigan, class of 2027.">
 <meta name="theme-color" content="#06090b">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Hanken+Grotesk:wght@400;500;600&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -195,7 +195,7 @@ h2 { font: 800 clamp(30px, 4.6vw, 54px)/1 var(--display); text-transform: upperc
 #skip { position: absolute; right: 22px; bottom: 20px; background: none; border: 0; color: var(--muted); font: 400 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; padding: 10px; }
 #skip:hover { color: var(--ink); }
 html.locked, html.locked body { overflow: hidden; }
-#field { transition: opacity .8s; } html.locked #field { opacity: 0; }
+#field { transition: opacity .8s; } html.locked #field, html.locked #cur { opacity: 0 !important; }
 
 /* ---------- interaction layers ---------- */
 #field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 20; pointer-events: none; mix-blend-mode: screen; }
@@ -277,11 +277,11 @@ html.locked, html.locked body { overflow: hidden; }
   <div class="wrap">
     <p class="kicker">Data Science · University of Michigan · Class of 2027</p>
     <h1>
-      <span class="l"><span>I build systems</span></span>
-      <span class="l"><span>and measure if</span></span>
-      <span class="l"><span>they are <em>right.</em></span></span>
+      <span class="l"><span>I teach</span></span>
+      <span class="l"><span>machines to</span></span>
+      <span class="l"><span>check their <em>work.</em></span></span>
     </h1>
-    <p class="lede">Most of what I make has a model or an LLM in the middle and a check around it: a citation verifier, a hallucination cross-check, a reference implementation to test against. Every entry below leads with the number I measured.</p>
+    <p class="lede">I'm Daniel. The thing I can't leave alone is the gap between an AI that sounds right and one that is right. So I build the part that catches it: the verifier that reads every citation, the cross-check that stops a made-up invoice total, the test that proves the fast version still matches the slow one.</p>
   </div>
 
   <div class="readout">
@@ -449,6 +449,15 @@ html.locked, html.locked body { overflow: hidden; }
     </article>
   </div></section>
 
+  <section id="facts"><div class="wrap">
+    <div class="head"><h2>Off the clock</h2><span>a few facts about me</span></div>
+    <div class="kit reveal" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr))">
+      <div><h4>Games</h4><p>I build tools for the games I play: a live coaching overlay and a churn study for League of Legends, and a team picker for competitive Pokémon.</p></div>
+      <div><h4>This site</h4><p>It's named after a high roll. The dice at the door only ever land on 7 or 11.</p></div>
+      <div><h4>R</h4><p>I've used R in a course every one of my four years at Michigan.</p></div>
+    </div>
+  </div></section>
+
   <section><div class="wrap">
     <div class="head"><h2>Tools</h2><span>what the work above was built with</span></div>
     <div class="kit reveal">
@@ -462,7 +471,7 @@ html.locked, html.locked body { overflow: hidden; }
 
 <footer class="end" id="contact">
   <div class="wrap">
-    <p class="kicker">Open to software and ML engineering roles starting in 2027</p>
+    <p class="kicker">Open to software and ML engineering roles</p>
     <h2><a href="https://www.linkedin.com/in/daniel-b-hu/">LinkedIn ↗</a><br><a href="https://github.com/daniel24608">GitHub ↗</a></h2>
     <div class="fine"><span>Daniel Hu · Ann Arbor, MI</span><span>Every number on this page comes from a measured run.</span></div>
   </div>
@@ -688,7 +697,7 @@ html.locked, html.locked body { overflow: hidden; }
     });
     document.getElementById("skip").addEventListener("click", enter);
     dice.focus({ preventScroll: true });
-    setTimeout(function () { if (!window.__dice3d && !rolled) dice.classList.add("fallback"); }, 6000);   // flat dice only if the 3D ones never arrive
+    setTimeout(function () { if (!window.__dice3d && !rolled) dice.classList.add("fallback"); }, 12000);   // flat dice only if the 3D ones never arrive
   })();
 
   /* counter: 14M messages a second since page open */
@@ -811,13 +820,10 @@ html.locked, html.locked body { overflow: hidden; }
   }
 })();
 </script>
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
 <script type="module">
 /* The intro dice, rendered in 3D: polished resin with engraved pips, studio reflections and real shadows.
    If this fails to load, the CSS dice underneath are used instead. */
-import * as THREE from "three";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
 
 const intro = document.getElementById("intro"), btn = document.getElementById("dice");
 if (intro && intro.isConnected && intro.classList.contains("show") && !intro.classList.contains("rolling")) { try { init(); } catch (e) { console.warn("3D dice unavailable", e); btn.classList.add("fallback"); } }
@@ -829,7 +835,13 @@ function init() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.98;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
-  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+  const pm = new THREE.PMREMGenerator(renderer);
+  { // a small studio of soft light panels for the dice to reflect
+    const env = new THREE.Scene(); env.background = new THREE.Color(0x1d2023);
+    const panel = (w, h, x, y, z, v) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(v, v, v), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); };
+    panel(9, 9, 0, 10, 0, 5); panel(7, 5, -9, 4, 5, 2.6); panel(7, 5, 9, 5, -4, 2.2); panel(12, 3, 0, 2.5, 10, 1.4);
+    scene.environment = pm.fromScene(env, 0.05).texture;
+  }
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 60), camHome = new THREE.Vector3(0, 4.3, 8.3);
   function size() { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < 520 ? 44 : 32; camera.updateProjectionMatrix(); }
   size(); addEventListener("resize", size);
@@ -867,8 +879,11 @@ function init() {
     return new THREE.MeshPhysicalMaterial({ map, bumpMap: new THREE.CanvasTexture(b), bumpScale: 1.6, roughness: 0.42, clearcoat: 0.45, clearcoatRoughness: 0.38, envMapIntensity: 0.6, ior: 1.45 });
   }
   const mats = [3, 8, 1, 6, 2, 5].map(face);   // +x, -x, +y, -y, +z, -z: opposite faces still pair up as on a real die
-  const geo = new RoundedBoxGeometry(1, 1, 1, 10, 0.16);
-  { const per = geo.attributes.position.count / 6; geo.clearGroups(); for (let i = 0; i < 6; i++) geo.addGroup(i * per, per, i); }   // one material per side
+  const geo = new THREE.BoxGeometry(1, 1, 1, 26, 26, 26);
+  { // round the edges: pull every vertex onto a sphere of radius R around the nearest point of an inner box
+    const R = 0.16, h = 0.5 - R, pos = geo.attributes.position, nor = geo.attributes.normal, v = new THREE.Vector3(), c = new THREE.Vector3(), cl = x => Math.max(-h, Math.min(h, x));
+    for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i); c.set(cl(v.x), cl(v.y), cl(v.z)); v.sub(c).normalize(); nor.setXYZ(i, v.x, v.y, v.z); pos.setXYZ(i, c.x + v.x * R, c.y + v.y * R, c.z + v.z * R); }
+  }
   const E = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z));
   const UP = { 1: E(0, 0, 0), 6: E(Math.PI, 0, 0), 2: E(-Math.PI / 2, 0, 0), 5: E(Math.PI / 2, 0, 0), 3: E(0, 0, Math.PI / 2) };   // rotation that puts each value on top
   const dice = [-1, 1].map((side, i) => {
