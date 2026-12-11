@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Daniel Hu</title>
-<meta name="description" content="Daniel Hu builds AI, then makes it prove it. Data Science at the University of Michigan. Also: piano, barbells, Pokémon and Snoopy.">
+<meta name="description" content="Daniel Hu. Data Science at the University of Michigan. AI and data systems, tested properly.">
 <meta name="theme-color" content="#06090b">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -135,7 +135,7 @@ h2 { font: 800 clamp(30px, 4.6vw, 54px)/1 var(--display); text-transform: upperc
 
 /* ---------- intro: roll to enter ---------- */
 #intro { position: fixed; inset: 0; z-index: 15; display: none; place-items: center; text-align: center; overflow: hidden; }
-#intro.show { display: grid; }
+#intro.show { display: grid; cursor: pointer; }
 #intro::before, #intro::after { content: ""; position: absolute; top: 0; bottom: 0; width: 50.5%; background: var(--night); z-index: -1; transition: transform 1s cubic-bezier(.7,0,.2,1); }
 #intro::before { left: 0; } #intro::after { right: 0; }
 #intro.open::before { box-shadow: 3px 0 0 var(--bid), 30px 0 80px rgba(53,217,154,.5); } #intro.open::after { box-shadow: -3px 0 0 var(--ask), -30px 0 80px rgba(255,90,82,.5); }
@@ -277,11 +277,9 @@ html.locked, html.locked body { overflow: hidden; }
   <div class="wrap">
     <p class="kicker">Data Science · University of Michigan · Class of 2027</p>
     <h1>
-      <span class="l"><span>I build AI.</span></span>
-      <span class="l"><span>Then I make</span></span>
-      <span class="l"><span>it <em>prove it.</em></span></span>
+      <span class="l"><span>Daniel <em>Hu</em></span></span>
     </h1>
-    <p class="lede">I'm Daniel. I think AI is the most interesting thing happening right now, and I don't believe a word it says until it's been checked. So I build the checking. Away from this keyboard I'm at a different one (piano), under a barbell, or rethinking a Pokémon team that was fine. Snoopy is the role model: looks asleep on the roof, is actually a flying ace.</p>
+    <p class="lede">I'm a Data Science student at the University of Michigan. I build AI and data systems, and most of my time goes to the unglamorous part: testing whether they work. Snoopy is the role model: looks asleep on the roof, is actually a flying ace.</p>
   </div>
 
   <div class="readout">
@@ -528,7 +526,7 @@ html.locked, html.locked body { overflow: hidden; }
       }
       px = mx; py = my;
     }, { passive: true });
-    addEventListener("pointerdown", function (e) { poke(e.clientX, e.clientY, 16, 4); cur.classList.add("down"); });
+    addEventListener("pointerdown", function (e) { poke(e.clientX, e.clientY, 8, 3); cur.classList.add("down"); });
     addEventListener("pointerup", function () { cur.classList.remove("down"); });
     var lastY = scrollY;
     addEventListener("scroll", function () { // scrolling drags a wake through the field
@@ -680,9 +678,10 @@ html.locked, html.locked body { overflow: hidden; }
       try { window.dispatchEvent(new PointerEvent("pointerdown", { clientX: innerWidth / 2, clientY: innerHeight / 2 })); window.dispatchEvent(new PointerEvent("pointerup")); } catch (e) {}
       setTimeout(function () { intro.remove(); }, 1100);
     }
-    dice.addEventListener("click", function () {
-      if (rolled) return; rolled = true; dice.blur();
+    intro.addEventListener("click", function (ev) {   // a click anywhere on the intro rolls, so a near miss on a die still counts
+      if (rolled || (ev.target.closest && ev.target.closest("#skip"))) return; rolled = true; dice.blur();
       var ROLL = window.__dice3d ? 1900 : 1700;
+      setTimeout(enter, ROLL + 2600);   // safety net: the site always opens after a roll, even if an effect fails
       var wins = [[1, 6], [6, 1], [2, 5], [5, 2], [5, 6], [6, 5]], w = wins[Math.floor(Math.random() * wins.length)], sum = w[0] + w[1];
       intro.classList.add("rolling"); S.textContent = "…"; mode = 1;
       
@@ -692,10 +691,12 @@ html.locked, html.locked body { overflow: hidden; }
       T.textContent = "\u00a0"; var spin = 0;
       if (window.__dice3d) window.__dice3d.roll(w[0], w[1]);
       setTimeout(function () {
+        setTimeout(enter, 1300);
+        try {
         clearInterval(spin); T.textContent = String(sum); intro.classList.add("won"); mode = 2; burst(); fountain = 28; if (window.__dice3d) window.__dice3d.win();
-        S.innerHTML = "<b>" + w[0] + " + " + w[1] + ". A natural: instant win.</b><br>The dice are loaded. The numbers on the next page are not.";
-        try { window.dispatchEvent(new PointerEvent("pointerdown", { clientX: innerWidth / 2, clientY: innerHeight / 2 })); window.dispatchEvent(new PointerEvent("pointerup")); } catch (e) {}
-        setTimeout(enter, 1900);
+          S.innerHTML = "<b>" + w[0] + " + " + w[1] + ". A natural: instant win.</b><br>The dice are loaded. The numbers on the next page are not.";
+          try { window.dispatchEvent(new PointerEvent("pointerdown", { clientX: innerWidth / 2, clientY: innerHeight / 2 })); window.dispatchEvent(new PointerEvent("pointerup")); } catch (e) {}
+        } catch (e) {}
       }, ROLL + 50);
     });
     document.getElementById("skip").addEventListener("click", enter);
