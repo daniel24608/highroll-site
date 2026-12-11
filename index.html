@@ -92,7 +92,7 @@ h2 { font: 800 clamp(30px, 4.6vw, 54px)/1 var(--display); text-transform: upperc
 .row::before { content: ""; position: absolute; left: calc(-1 * clamp(18px, 4vw, 44px)); right: calc(-1 * clamp(18px, 4vw, 44px)); top: 0; bottom: 0; z-index: -1;
   background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 50%), rgba(255,196,77,.075), transparent 70%); opacity: 0; transition: opacity .35s; }
 .row:hover::before { opacity: 1; }
-.tick { display: flex; align-items: center; gap: 12px; font: 500 12px/1 var(--mono); letter-spacing: 0.1em; color: var(--muted); margin-bottom: 14px; }
+.tick { display: flex; align-items: center; gap: 12px; text-transform: uppercase; font: 500 12px/1 var(--mono); letter-spacing: 0.1em; color: var(--muted); margin-bottom: 14px; }
 .tick::after { content: ""; flex: 1; height: 1px; background: var(--rule); transform-origin: left; transition: background .3s; }
 .row:hover .tick::after { background: var(--gold); }
 .fig { font: 900 clamp(52px, 8.6vw, 118px)/0.88 var(--display); letter-spacing: -0.01em; color: var(--ink); font-variant-numeric: tabular-nums; transition: color .3s; overflow-wrap: anywhere; }
@@ -295,14 +295,14 @@ html.locked, html.locked body { overflow: hidden; }
 
 <div class="tape" aria-hidden="true">
   <div id="tape">
-    <span><b>LOB</b>8.5M → 14M msg/s <i>▲</i></span>
-    <span><b>INVX</b>6:00 → 1:48 per invoice <i>▼ 70%</i></span>
-    <span><b>MLPG</b>33 of 80 citation errors caught</span>
-    <span><b>CHRN</b>80% vs 33% lapse rate <i>▲</i></span>
-    <span><b>BKDR</b>attack success 93% → 10% <i>▼</i></span>
-    <span><b>DLAY</b>20 of 20 routed correctly</span>
-    <span><b>DDPM</b>FID 10.08</span>
-    <span><b>YOLO</b>83% across 690K snapshots</span>
+    <span><b>Order book engine</b>8.5M → 14M msg/s <i>▲</i></span>
+    <span><b>Invoice extraction</b>6:00 → 1:48 per invoice <i>▼ 70%</i></span>
+    <span><b>MLPaperGo</b>33 of 80 citation errors caught</span>
+    <span><b>Ranked Retention</b>80% vs 33% lapse rate <i>▲</i></span>
+    <span><b>Backdoor defence</b>attack success 93% → 10% <i>▼</i></span>
+    <span><b>DelayAgent</b>20 of 20 routed · 16 of 20 labelled</span>
+    <span><b>Diffusion model</b>FID 10.08</span>
+    <span><b>Coaching overlay</b>83% across 690K snapshots</span>
   </div>
 </div>
 
@@ -312,7 +312,7 @@ html.locked, html.locked body { overflow: hidden; }
 
     <article class="row reveal">
       <div>
-        <div class="tick">INVX</div>
+        <div class="tick">Invoice extraction</div>
         <div class="fig">6:00<small> → </small><span class="up">1:48</span></div>
         <p class="unit">manual entry time per invoice, across about 300 documents a week</p>
       </div>
@@ -337,7 +337,7 @@ html.locked, html.locked body { overflow: hidden; }
 
     <article class="row reveal">
       <div>
-        <div class="tick">LOB</div>
+        <div class="tick">Order book engine</div>
         <div class="fig">8.5M<small> → </small><span class="up">14M</span></div>
         <p class="unit">order messages per second, single-threaded matching</p>
       </div>
@@ -351,7 +351,7 @@ html.locked, html.locked body { overflow: hidden; }
 
     <article class="row reveal">
       <div>
-        <div class="tick">MLPG</div>
+        <div class="tick">MLPaperGo</div>
         <div class="fig"><span class="dn">33</span><small> of </small>80</div>
         <p class="unit">generated claims caught with citation errors</p>
       </div>
@@ -365,7 +365,7 @@ html.locked, html.locked body { overflow: hidden; }
 
     <article class="row reveal">
       <div>
-        <div class="tick">CHRN</div>
+        <div class="tick">Ranked Retention</div>
         <div class="fig"><span class="up">80%</span><small> vs </small>33%</div>
         <p class="unit">lapse rate of flagged players against all players</p>
       </div>
@@ -379,9 +379,9 @@ html.locked, html.locked body { overflow: hidden; }
 
     <article class="row reveal">
       <div>
-        <div class="tick">DLAY</div>
+        <div class="tick">DelayAgent</div>
         <div class="fig"><span class="up">20</span><small> of </small>20</div>
-        <p class="unit">scenarios routed to the right claim lane; 16 of 20 labelled correctly</p>
+        <p class="unit">test scenarios routed to the right claim lane. Separately, 16 of 20 got the correct claim label.</p>
       </div>
       <div>
         <h3>DelayAgent, a travel claim navigator</h3>
@@ -392,7 +392,7 @@ html.locked, html.locked body { overflow: hidden; }
 
     <article class="row reveal">
       <div>
-        <div class="tick">DDPM</div>
+        <div class="tick">Diffusion model</div>
         <div class="fig"><small>FID </small>10.08</div>
         <p class="unit">on CIFAR-10; 17.98 on CIFAR-100</p>
       </div>
@@ -405,7 +405,7 @@ html.locked, html.locked body { overflow: hidden; }
 
     <article class="row reveal">
       <div>
-        <div class="tick">YOLO</div>
+        <div class="tick">Coaching overlay</div>
         <div class="fig">83%</div>
         <p class="unit">mean accuracy across 690K+ gameplay snapshots</p>
       </div>
@@ -422,7 +422,7 @@ html.locked, html.locked body { overflow: hidden; }
 
     <article class="row reveal">
       <div>
-        <div class="tick">BKDR</div>
+        <div class="tick">Backdoor defence</div>
         <div class="fig">93%<small> → </small><span class="up">10%</span></div>
         <p class="unit">backdoor attack success rate after pruning</p>
       </div>
@@ -435,7 +435,7 @@ html.locked, html.locked body { overflow: hidden; }
 
     <article class="row reveal">
       <div>
-        <div class="tick">EDIT</div>
+        <div class="tick">Weight editing</div>
         <div class="fig"><small>in progress</small></div>
         <p class="unit">no result yet; running on Qwen3.5-4B</p>
       </div>
@@ -471,8 +471,8 @@ html.locked, html.locked body { overflow: hidden; }
 <footer class="end" id="contact">
   <div class="wrap">
     <p class="kicker">Open to software and ML engineering roles</p>
-    <h2><a href="https://www.linkedin.com/in/daniel-b-hu/">LinkedIn ↗</a><br><a href="https://github.com/daniel24608">GitHub ↗</a></h2>
-    <div class="fine"><span>Daniel Hu · Ann Arbor, MI</span><span>Every number on this page comes from a measured run.</span></div>
+    <h2><a href="mailto:danielbh0223@gmail.com">Email ↗</a><br><a href="https://www.linkedin.com/in/daniel-b-hu/">LinkedIn ↗</a><br><a href="https://github.com/daniel24608">GitHub ↗</a></h2>
+    <div class="fine"><span>Daniel Hu · Ann Arbor, MI · <a href="mailto:danielbh0223@gmail.com">danielbh0223@gmail.com</a></span><span>Every number on this page comes from a measured run.</span></div>
   </div>
 </footer>
 
