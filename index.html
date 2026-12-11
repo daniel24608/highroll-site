@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daniel Hu</title>
+<meta name="description" content="Daniel Hu builds machine learning and data systems and measures whether they are right. Data Science at the University of Michigan, class of 2027.">
+<meta name="theme-color" content="#06090b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Hanken+Grotesk:wght@400;500;600&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a trading terminal at night. The hero is a live order book (the flagship project, running);
+   below it every entry is a row on the tape: ticker, the measured number set huge, then the story. One theme, by choice. */
+:root {
+  color-scheme: dark;
+  --night: #06090b;
+  --panel: #0c1216;
+  --ink: #eef1ea;
+  --muted: #8a979c;
+  --rule: #1c272d;
+  --bid: #35d99a;
+  --ask: #ff5a52;
+  --gold: #ffc44d;
+  --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  --body: "Hanken Grotesk", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "Martian Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; background: var(--night); }
+body { margin: 0; background: var(--night); color: var(--ink); font: 400 17px/1.6 var(--body); overflow-x: hidden; }
+a { color: var(--gold); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+::selection { background: var(--gold); color: var(--night); }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 44px); }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* ---------- top bar ---------- */
+.bar { position: absolute; inset: 0 0 auto 0; z-index: 3; }
+.bar .wrap { display: flex; flex-wrap: wrap; gap: 8px 28px; justify-content: space-between; align-items: center; padding-top: 22px; padding-bottom: 22px; }
+.bar a { font: 500 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color .2s; }
+.bar a:hover { color: var(--ink); }
+.bar .me { color: var(--ink); display: flex; align-items: center; gap: 10px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--bid); box-shadow: 0 0 0 0 var(--bid); animation: pulse 2.2s infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(53,217,154,.6);} 70% { box-shadow: 0 0 0 9px rgba(53,217,154,0);} 100% { box-shadow: 0 0 0 0 rgba(53,217,154,0);} }
+.bar nav { display: flex; flex-wrap: wrap; gap: 8px 26px; }
+
+/* ---------- hero ---------- */
+.hero { position: relative; isolation: isolate; border-bottom: 1px solid var(--rule); }
+#book { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; display: block; cursor: crosshair; }
+.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(6,9,11,.82) 0%, rgba(6,9,11,.35) 45%, rgba(6,9,11,0) 70%); }
+.hero > .wrap { padding-top: clamp(110px, 16vw, 170px); padding-bottom: clamp(230px, 30vw, 330px); pointer-events: none; }
+.hero > .wrap > * { pointer-events: auto; }
+.kicker { font: 500 12px/1.5 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin: 0 0 18px; }
+h1 { font: 900 clamp(58px, 12.5vw, 176px)/0.86 var(--display); letter-spacing: -0.012em; text-transform: uppercase; margin: 0; text-wrap: balance; }
+h1 .l { display: block; overflow: hidden; }
+h1 .l > span { display: block; animation: rise .9s cubic-bezier(.16,1,.3,1) both; }
+h1 .l:nth-child(2) > span { animation-delay: .08s; }
+h1 .l:nth-child(3) > span { animation-delay: .16s; }
+h1 em { font-style: normal; color: var(--bid); }
+@keyframes rise { from { transform: translateY(105%);} to { transform: none;} }
+.lede { max-width: 54ch; margin: 28px 0 0; font-size: clamp(17px, 1.6vw, 20px); color: #cfd6d2; }
+
+.readout { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; pointer-events: none;
+  background: linear-gradient(0deg, rgba(6,9,11,.94) 30%, rgba(6,9,11,0)); }
+.readout .wrap { display: flex; flex-wrap: wrap; gap: 10px 40px; align-items: flex-end; justify-content: space-between; padding-top: 60px; padding-bottom: 22px; }
+.count { font: 800 clamp(30px, 5.4vw, 68px)/1 var(--display); color: var(--gold); font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+.readout p { margin: 4px 0 0; font: 400 12px/1.6 var(--mono); color: var(--muted); max-width: 60ch; }
+.probe { font: 400 12px/1.6 var(--mono); color: var(--muted); text-align: right; min-width: 22ch; }
+.probe b { font-weight: 500; color: var(--ink); }
+
+/* ---------- tape ---------- */
+.tape { border-bottom: 1px solid var(--rule); background: var(--panel); overflow: hidden; white-space: nowrap; }
+.tape div { display: inline-block; padding: 13px 0; animation: tape 48s linear infinite; font: 400 12px/1 var(--mono); letter-spacing: 0.04em; color: var(--muted); }
+.tape:hover div { animation-play-state: paused; }
+.tape span { margin-right: 44px; }
+.tape b { font-weight: 500; color: var(--ink); margin-right: 8px; }
+.tape i { font-style: normal; color: var(--bid); }
+.tape i.dn { color: var(--ask); }
+@keyframes tape { to { transform: translateX(-50%);} }
+
+/* ---------- sections ---------- */
+section { padding: clamp(56px, 8vw, 104px) 0 0; }
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--ink); padding-bottom: 14px; }
+h2 { font: 800 clamp(30px, 4.6vw, 54px)/1 var(--display); text-transform: uppercase; letter-spacing: 0.01em; margin: 0; }
+.head span { font: 400 12px/1.4 var(--mono); color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; text-align: right; }
+
+.row { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 10px clamp(24px, 5vw, 72px);
+  padding: clamp(28px, 4vw, 46px) 0; border-bottom: 1px solid var(--rule); }
+.row::before { content: ""; position: absolute; left: calc(-1 * clamp(18px, 4vw, 44px)); right: calc(-1 * clamp(18px, 4vw, 44px)); top: 0; bottom: 0; z-index: -1;
+  background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 50%), rgba(255,196,77,.075), transparent 70%); opacity: 0; transition: opacity .35s; }
+.row:hover::before { opacity: 1; }
+.tick { display: flex; align-items: center; gap: 12px; font: 500 12px/1 var(--mono); letter-spacing: 0.1em; color: var(--muted); margin-bottom: 14px; }
+.tick::after { content: ""; flex: 1; height: 1px; background: var(--rule); transform-origin: left; transition: background .3s; }
+.row:hover .tick::after { background: var(--gold); }
+.fig { font: 900 clamp(52px, 8.6vw, 118px)/0.88 var(--display); letter-spacing: -0.01em; color: var(--ink); font-variant-numeric: tabular-nums; transition: color .3s; overflow-wrap: anywhere; }
+.fig small { font-size: .5em; font-weight: 800; color: var(--muted); letter-spacing: 0.02em; }
+.fig .up { color: var(--bid); } .fig .dn { color: var(--ask); }
+.row:hover .fig { color: var(--gold); }
+.unit { font: 400 12px/1.6 var(--mono); color: var(--muted); margin-top: 14px; max-width: 34ch; }
+.row h3 { font: 600 clamp(21px, 2.3vw, 27px)/1.2 var(--body); letter-spacing: -0.01em; margin: 0 0 6px; text-wrap: balance; }
+.where { font: 400 12px/1.6 var(--mono); color: var(--muted); margin: 0 0 14px; }
+.row p { margin: 0 0 12px; max-width: 60ch; color: #cfd6d2; }
+.row ul { list-style: none; margin: 4px 0 14px; padding: 0; max-width: 60ch; }
+.row li { position: relative; padding: 9px 0 9px 26px; border-top: 1px solid var(--rule); color: #cfd6d2; }
+.row li::before { content: "✓"; position: absolute; left: 0; color: var(--bid); font: 500 13px/1.9 var(--mono); }
+.links { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; margin-top: 16px; }
+.stack { font: 400 12px/1.7 var(--mono); color: var(--muted); flex-basis: 100%; }
+.btn { display: inline-flex; align-items: center; gap: 8px; font: 500 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none;
+  color: var(--ink); border: 1px solid #33424a; padding: 11px 15px; transition: background .2s, color .2s, border-color .2s, transform .2s; }
+.btn:hover { background: var(--gold); border-color: var(--gold); color: var(--night); transform: translateY(-2px); }
+.btn.live { border-color: var(--bid); color: var(--bid); }
+.btn.live:hover { background: var(--bid); border-color: var(--bid); color: var(--night); }
+.priv { font: 400 12px/1 var(--mono); color: var(--muted); }
+
+.reveal { opacity: 1; transform: none; }
+.js .reveal.pre { opacity: .001; transform: translateY(26px); }
+.js .reveal { transition: opacity .8s ease, transform .9s cubic-bezier(.16,1,.3,1); }
+
+.kit { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-bottom: 1px solid var(--rule); }
+.kit div { padding: 26px 22px 30px 0; border-right: 1px solid var(--rule); margin-right: 22px; }
+.kit div:last-child { border-right: 0; margin-right: 0; }
+.kit h4 { font: 500 12px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+.kit p { margin: 0; color: #cfd6d2; font-size: 16px; }
+
+/* ---------- contact ---------- */
+.end { margin-top: clamp(64px, 9vw, 120px); border-top: 1px solid var(--rule); background: var(--panel); padding: clamp(56px, 8vw, 110px) 0 34px; }
+.end h2 { font-size: clamp(54px, 12vw, 168px); font-weight: 900; line-height: .86; }
+.end h2 a { color: var(--ink); text-decoration: none; background: linear-gradient(var(--gold), var(--gold)) 0 100% / 0 .09em no-repeat; transition: background-size .45s cubic-bezier(.16,1,.3,1), color .3s; }
+.end h2 a:hover { color: var(--gold); background-size: 100% .09em; }
+.end p { max-width: 52ch; color: #cfd6d2; margin: 26px 0 0; }
+.end .fine { display: flex; flex-wrap: wrap; gap: 8px 30px; justify-content: space-between; margin-top: clamp(50px, 7vw, 90px); font: 400 12px/1.6 var(--mono); color: var(--muted); }
+
+/* ---------- interaction layers ---------- */
+#field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 20; pointer-events: none; mix-blend-mode: screen; }
+#prog { position: fixed; left: 0; top: 0; height: 2px; width: 100%; background: var(--gold); transform-origin: left; transform: scaleX(0); z-index: 30; }
+#cur { position: fixed; left: 0; top: 0; width: 38px; height: 38px; margin: -19px 0 0 -19px; border: 1px solid var(--gold); border-radius: 50%; z-index: 40; pointer-events: none;
+  opacity: 0; transition: width .25s, height .25s, margin .25s, background .25s, opacity .3s; mix-blend-mode: difference; }
+#cur.on { opacity: 1; }
+#cur.big { width: 78px; height: 78px; margin: -39px 0 0 -39px; background: var(--gold); }
+#cur.down { width: 22px; height: 22px; margin: -11px 0 0 -11px; }
+.ch { display: inline-block; will-change: transform; }
+.fig { will-change: transform; }
+.fig > *, .fig { transition: color .3s, transform .25s cubic-bezier(.16,1,.3,1); }
+.btn { will-change: transform; }
+.row .tick::after { transform: scaleX(.25); transition: transform .7s cubic-bezier(.16,1,.3,1), background .3s; }
+.row:hover .tick::after { transform: scaleX(1); }
+.kit div { transition: background .3s, transform .3s; }
+.kit div:hover { transform: translateY(-4px); }
+.kit div:hover h4 { color: var(--gold); }
+.hint { display: inline-block; margin-top: 4px; color: var(--gold); }
+@media (pointer: coarse) { #cur { display: none; } }
+
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  .row { grid-template-columns: 1fr; }
+  .kit { grid-template-columns: 1fr 1fr; }
+  .kit div { border-right: 0; margin-right: 0; padding-right: 14px; }
+  .probe { display: none; }
+  .bar nav { gap: 8px 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  h1 .l > span, .tape div, .dot { animation: none; }
+  .js .reveal, .js .reveal.pre { transition: none; opacity: 1; transform: none; }
+  #field, #cur, #prog { display: none; }
+}
+</style>
+</head>
+<body>
+<canvas id="field" aria-hidden="true"></canvas>
+<div id="prog" aria-hidden="true"></div>
+<div id="cur" aria-hidden="true"></div>
+
+<header class="hero" id="top">
+  <div class="bar">
+    <div class="wrap">
+      <a class="me" href="#top"><span class="dot" aria-hidden="true"></span>Daniel Hu</a>
+      <nav aria-label="Sections">
+        <a href="#work">Client work</a>
+        <a href="#projects">Projects</a>
+        <a href="#research">Research</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </div>
+
+  <canvas id="book" aria-label="Animated order book: buy orders in green on the left, sell orders in red on the right, trades flashing where they meet."></canvas>
+
+  <div class="wrap">
+    <p class="kicker">Data Science · University of Michigan · Class of 2027</p>
+    <h1>
+      <span class="l"><span>I build systems</span></span>
+      <span class="l"><span>and measure if</span></span>
+      <span class="l"><span>they are <em>right.</em></span></span>
+    </h1>
+    <p class="lede">Most of what I make has a model or an LLM in the middle and a check around it: a citation verifier, a hallucination cross-check, a reference implementation to test against. Every entry below leads with the number I measured.</p>
+  </div>
+
+  <div class="readout">
+    <div class="wrap">
+      <div>
+        <div class="count mono" id="count">14,000,000</div>
+        <p>Orders my C++ matching engine would have processed since you opened this page, at its measured 14M messages a second. The book behind this text is a simulation of it.</p>
+      </div>
+      <div class="probe mono" id="probe" aria-hidden="true">move over the book to read a level<br><span class="hint">click it to send a market order</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="tape" aria-hidden="true">
+  <div id="tape">
+    <span><b>LOB</b>8.5M → 14M msg/s <i>▲</i></span>
+    <span><b>INVX</b>6:00 → 1:48 per invoice <i>▼ 70%</i></span>
+    <span><b>MLPG</b>33 of 80 citation errors caught</span>
+    <span><b>CHRN</b>80% vs 33% lapse rate <i>▲</i></span>
+    <span><b>BKDR</b>attack success 93% → 10% <i>▼</i></span>
+    <span><b>DLAY</b>20 of 20 routed correctly</span>
+    <span><b>DDPM</b>FID 10.08</span>
+    <span><b>YOLO</b>83% across 690K snapshots</span>
+  </div>
+</div>
+
+<main>
+  <section id="work"><div class="wrap">
+    <div class="head"><h2>Client work</h2><span>01 entry · shipped to real users</span></div>
+
+    <article class="row reveal">
+      <div>
+        <div class="tick">INVX</div>
+        <div class="fig">6:00<small> → </small><span class="up">1:48</span></div>
+        <p class="unit">manual entry time per invoice, across about 300 documents a week</p>
+      </div>
+      <div>
+        <h3>Invoice extraction for a finance team</h3>
+        <p class="where">Independent developer · Ningbo Feiliu Office Technology · Jun to Aug 2026</p>
+        <p>I was the only developer. The service reads invoices, fills in the fields and sends anything doubtful to a person.</p>
+        <ul>
+          <li>Fine-tuned LayoutLM on the company's invoice formats: 94% field-level accuracy across 800+ documents.</li>
+          <li>Added a DeepSeek LLM for fields LayoutLM missed, messy line-item tables and mixed Chinese-English invoices.</li>
+          <li>Cross-checked the LLM against LayoutLM and the invoice's own text. Disagreements and hallucinated values go to staff review.</li>
+          <li>Built the review screen finance staff use, with the original invoice beside the extracted fields. That layout came from their feedback.</li>
+          <li>Regression tests run in GitHub Actions on every push, and a passing run deploys to EC2. Staff got it only after a parallel run beside manual entry.</li>
+        </ul>
+        <div class="links"><span class="stack">PyTorch · Hugging Face · FastAPI · Docker · AWS EC2 and S3 · Streamlit</span><span class="priv">Code is private to the client</span></div>
+      </div>
+    </article>
+  </div></section>
+
+  <section id="projects"><div class="wrap">
+    <div class="head"><h2>Projects</h2><span>06 entries · 3 with live demos</span></div>
+
+    <article class="row reveal">
+      <div>
+        <div class="tick">LOB</div>
+        <div class="fig">8.5M<small> → </small><span class="up">14M</span></div>
+        <p class="unit">order messages per second, single-threaded matching</p>
+      </div>
+      <div>
+        <h3>Limit order book matching engine</h3>
+        <p>I traced multi-millisecond stalls to hash-map rehashing and removed them by pre-sizing the order index. A lock-free ring buffer separates ingestion from matching, so the book itself needs no locks; the two-thread pipeline handles 6.5M+ messages a second.</p>
+        <p>Concurrent matching is checked against a single-threaded reference on 50,000 randomized requests, with 37 unit tests and no ThreadSanitizer race reports.</p>
+        <div class="links"><span class="stack">C++17 · lock-free concurrency · ThreadSanitizer</span><a class="btn live" href="https://daniel24608.github.io/limit-order-book/">Live demo ↗</a><a class="btn" href="https://github.com/daniel24608/limit-order-book">Code ↗</a></div>
+      </div>
+    </article>
+
+    <article class="row reveal">
+      <div>
+        <div class="tick">MLPG</div>
+        <div class="fig"><span class="dn">33</span><small> of </small>80</div>
+        <p class="unit">generated claims caught with citation errors</p>
+      </div>
+      <div>
+        <h3>MLPaperGo, a research agent that verifies its citations</h3>
+        <p>A Go and SQLite command-line tool that retrieves arXiv papers, extracts evidence and writes a bibliography from the source records. Every generated claim is checked against the passage it cites.</p>
+        <p>An LLM judge alone was not enough: it rated 20 of 24 claims with unmatched excerpts as supported. So a deterministic excerpt check runs first, then the LLM review. 36 offline tests run against a mock LLM, with 83 to 91% coverage of the core logic.</p>
+        <div class="links"><span class="stack">Go · SQLite · arXiv API · OpenAI API</span><a class="btn live" href="https://daniel24608.github.io/arxiv-essay-agent/demo/">Live demo ↗</a><a class="btn" href="https://github.com/daniel24608/arxiv-essay-agent">Code ↗</a></div>
+      </div>
+    </article>
+
+    <article class="row reveal">
+      <div>
+        <div class="tick">CHRN</div>
+        <div class="fig"><span class="up">80%</span><small> vs </small>33%</div>
+        <p class="unit">lapse rate of flagged players against all players</p>
+      </div>
+      <div>
+        <h3>Ranked Retention, a player churn pipeline</h3>
+        <p>A resumable, rate-limit-aware pipeline collected 41.6K ranked matches through 43K+ Riot API calls with zero rate-limit violations. The data, 400K+ player-game rows in DuckDB, passes 18 automated quality checks on every run.</p>
+        <p>The recommendation was a simple one: a days-since-last-game rule matched two ML models at finding players about to lapse. The dashboard and memo are generated from versioned metrics, so each reported number traces to a logged run.</p>
+        <div class="links"><span class="stack">Python · SQL · DuckDB · Streamlit</span><a class="btn live" href="https://daniel24608.github.io/ranked-retention-lol/">Live demo ↗</a><a class="btn" href="https://github.com/daniel24608/ranked-retention-lol">Code ↗</a></div>
+      </div>
+    </article>
+
+    <article class="row reveal">
+      <div>
+        <div class="tick">DLAY</div>
+        <div class="fig"><span class="up">20</span><small> of </small>20</div>
+        <p class="unit">scenarios routed to the right claim lane; 16 of 20 labelled correctly</p>
+      </div>
+      <div>
+        <h3>DelayAgent, a travel claim navigator</h3>
+        <p>An LLM assistant that tells a traveller which claim route fits a disrupted trip, with answers grounded in retrieved policy text. I led the 5-person team, designed the pipeline and divided the work.</p>
+        <div class="links"><span class="stack">Python · FastAPI · FAISS · OpenAI API · Streamlit</span><a class="btn" href="https://github.com/WilburXx/EECS486-delay_agent">Code ↗</a></div>
+      </div>
+    </article>
+
+    <article class="row reveal">
+      <div>
+        <div class="tick">DDPM</div>
+        <div class="fig"><small>FID </small>10.08</div>
+        <p class="unit">on CIFAR-10; 17.98 on CIFAR-100</p>
+      </div>
+      <div>
+        <h3>Diffusion model from scratch</h3>
+        <p>A PyTorch implementation of the DDPM paper, trained on both datasets to see how the model scales as class diversity grows.</p>
+        <div class="links"><span class="stack">Python · PyTorch</span><a class="btn" href="https://github.com/daniel24608/ddpm-reimplementationCIFAR100">Code ↗</a></div>
+      </div>
+    </article>
+
+    <article class="row reveal">
+      <div>
+        <div class="tick">YOLO</div>
+        <div class="fig">83%</div>
+        <p class="unit">mean accuracy across 690K+ gameplay snapshots</p>
+      </div>
+      <div>
+        <h3>Real-time game coaching overlay</h3>
+        <p>A YOLOv4 model trained on footage I annotated classifies enemy formations in League of Legends as they happen, and an in-game overlay shows the detections.</p>
+        <div class="links"><span class="stack">Python · YOLOv4 · React · Overwolf</span></div>
+      </div>
+    </article>
+  </div></section>
+
+  <section id="research"><div class="wrap">
+    <div class="head"><h2>Research</h2><span>02 entries · 1 in progress</span></div>
+
+    <article class="row reveal">
+      <div>
+        <div class="tick">BKDR</div>
+        <div class="fig">93%<small> → </small><span class="up">10%</span></div>
+        <p class="unit">backdoor attack success rate after pruning</p>
+      </div>
+      <div>
+        <h3>Backdoor defence and adversarial robustness</h3>
+        <p class="where">Undergraduate researcher · OPTML Group, Michigan State University · Oct 2023 to Dec 2024</p>
+        <p>Applied Edge-Popup pruning in PyTorch to remove a backdoor while restoring clean accuracy from 52% to 95%. Built evaluation harnesses that benchmarked an adaptive training method across attack conditions, measuring a 25% improvement in adversarial robustness.</p>
+      </div>
+    </article>
+
+    <article class="row reveal">
+      <div>
+        <div class="tick">EDIT</div>
+        <div class="fig"><small>in progress</small></div>
+        <p class="unit">no result yet; running on Qwen3.5-4B</p>
+      </div>
+      <div>
+        <h3>Interpretability-guided weight editing</h3>
+        <p class="where">Independent research · Ann Arbor</p>
+        <p>Comparing neuron-level, SAE-feature-level and direction-level weight edits: locating the units that control a behaviour, making the edit permanent in the weights, and measuring what else changes.</p>
+      </div>
+    </article>
+  </div></section>
+
+  <section><div class="wrap">
+    <div class="head"><h2>Tools</h2><span>what the work above was built with</span></div>
+    <div class="kit reveal">
+      <div><h4>Languages</h4><p>Python, R, C++, Go, Java, SQL, JavaScript, Bash</p></div>
+      <div><h4>ML and data</h4><p>PyTorch, Hugging Face, scikit-learn, LightGBM, FAISS, OpenCV, DuckDB, SQLite</p></div>
+      <div><h4>Shipping</h4><p>FastAPI, React, Streamlit, Docker, AWS, GitHub Actions, Linux</p></div>
+      <div><h4>AI coding tools</h4><p>Claude Code, Cursor, Codex</p></div>
+    </div>
+  </div></section>
+</main>
+
+<footer class="end" id="contact">
+  <div class="wrap">
+    <p class="kicker">Open to software and ML engineering roles starting in 2027</p>
+    <h2><a href="https://www.linkedin.com/in/daniel-b-hu/">LinkedIn ↗</a><br><a href="https://github.com/daniel24608">GitHub ↗</a></h2>
+    <div class="fine"><span>Daniel Hu · Ann Arbor, MI</span><span>Every number on this page comes from a measured run.</span></div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement; root.classList.add("js");
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* tape: duplicate the items so the loop is seamless */
+  var tape = document.getElementById("tape"); tape.innerHTML += tape.innerHTML;
+
+  /* rows: spotlight follows the pointer; reveal on scroll from a visible resting state */
+  document.querySelectorAll(".row").forEach(function (r) {
+    r.addEventListener("pointermove", function (e) {
+      var b = r.getBoundingClientRect();
+      r.style.setProperty("--mx", (e.clientX - b.left + 44) + "px");
+      r.style.setProperty("--my", (e.clientY - b.top) + "px");
+    });
+  });
+  if (!still && "IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.remove("pre"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    document.querySelectorAll(".reveal").forEach(function (el) {
+      if (el.getBoundingClientRect().top > window.innerHeight) { el.classList.add("pre"); io.observe(el); }
+    });
+  }
+
+  if (!still) (function () {
+    /* ---- ripple field: a wave simulation over the whole page, stirred by the cursor ---- */
+    var fc = document.getElementById("field"), fx = fc.getContext("2d"), C = 16, gw, gh, a, b, FW, FH;
+    function fsize() {
+      FW = innerWidth; FH = innerHeight; var d = Math.min(devicePixelRatio || 1, 1.5);
+      fc.width = FW * d; fc.height = FH * d; fx.setTransform(d, 0, 0, d, 0, 0);
+      gw = Math.ceil(FW / C) + 3; gh = Math.ceil(FH / C) + 3; a = new Float32Array(gw * gh); b = new Float32Array(gw * gh);
+    }
+    function poke(x, y, p, r) {
+      var gx = Math.round(x / C) + 1, gy = Math.round(y / C) + 1;
+      for (var dy = -r; dy <= r; dy++) for (var dx = -r; dx <= r; dx++) {
+        var X = gx + dx, Y = gy + dy, d2 = dx * dx + dy * dy;
+        if (X > 0 && Y > 0 && X < gw - 1 && Y < gh - 1 && d2 <= r * r) a[Y * gw + X] += p * (1 - d2 / (r * r + 1));
+      }
+    }
+    var px = -1, py = -1, mx = -999, my = -999, energy = 0;
+    addEventListener("pointermove", function (e) {
+      mx = e.clientX; my = e.clientY;
+      if (px >= 0) {
+        var dx = mx - px, dy = my - py, d = Math.hypot(dx, dy), n = Math.min(12, Math.ceil(d / C));
+        for (var k = 1; k <= n; k++) poke(px + dx * k / n, py + dy * k / n, Math.min(3.2, 0.5 + d * 0.05), 1);
+      }
+      px = mx; py = my;
+    }, { passive: true });
+    addEventListener("pointerdown", function (e) { poke(e.clientX, e.clientY, 16, 4); cur.classList.add("down"); });
+    addEventListener("pointerup", function () { cur.classList.remove("down"); });
+    var lastY = scrollY;
+    addEventListener("scroll", function () { // scrolling drags a wake through the field
+      var dy = scrollY - lastY; lastY = scrollY;
+      if (mx > -900 && Math.abs(dy) > 2) poke(mx, my - Math.sign(dy) * 30, Math.min(5, Math.abs(dy) * 0.08), 2);
+      prog.style.transform = "scaleX(" + (scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) + ")";
+    }, { passive: true });
+    fsize(); addEventListener("resize", function () { fsize(); dirty = true; });
+
+    /* ---- cursor ring ---- */
+    var cur = document.getElementById("cur"), prog = document.getElementById("prog"), cxp = 0, cyp = 0;
+    document.addEventListener("pointerover", function (e) { cur.classList.toggle("big", !!(e.target.closest && e.target.closest("a, .btn"))); });
+    document.addEventListener("pointerleave", function () { cur.classList.remove("on"); });
+
+    /* ---- headline letters lean away from the cursor ---- */
+    var chars = [], dirty = true;
+    function split(node) {
+      Array.prototype.slice.call(node.childNodes).forEach(function (n) {
+        if (n.nodeType === 3) {
+          var f = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach(function (w) {
+            if (!w) return; if (/^\s+$/.test(w)) { f.appendChild(document.createTextNode(" ")); return; }
+            var word = document.createElement("span"); word.style.whiteSpace = "nowrap"; word.style.display = "inline-block";
+            w.split("").forEach(function (c) { var s = document.createElement("span"); s.className = "ch"; s.textContent = c; word.appendChild(s); chars.push({ el: s, x: 0, y: 0, r: 0, cx: 0, cy: 0 }); });
+            f.appendChild(word);
+          });
+          node.replaceChild(f, n);
+        } else if (n.nodeType === 1) split(n);
+      });
+    }
+    document.querySelectorAll("h1 .l > span, .end h2 a").forEach(split);
+    function measure() {
+      chars.forEach(function (c) { c.el.style.transform = ""; });
+      chars.forEach(function (c) { var r = c.el.getBoundingClientRect(); c.cx = r.left + r.width / 2; c.cy = r.top + r.height / 2 + scrollY; });
+      dirty = false;
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { dirty = true; });
+
+    /* ---- magnetic buttons, drifting figures ---- */
+    document.querySelectorAll(".btn, .bar a").forEach(function (el) {
+      el.addEventListener("pointermove", function (e) { var r = el.getBoundingClientRect(); el.style.transform = "translate(" + (e.clientX - r.left - r.width / 2) * 0.32 + "px," + (e.clientY - r.top - r.height / 2) * 0.45 + "px)"; });
+      el.addEventListener("pointerleave", function () { el.style.transform = ""; });
+    });
+    document.querySelectorAll(".row").forEach(function (r) {
+      var fig = r.querySelector(".fig");
+      r.addEventListener("pointermove", function (e) { var q = r.getBoundingClientRect(); fig.style.transform = "translate(" + (e.clientX - q.left - q.width / 2) * 0.022 + "px," + (e.clientY - q.top - q.height / 2) * 0.05 + "px)"; });
+      r.addEventListener("pointerleave", function () { fig.style.transform = ""; });
+    });
+
+    /* ---- figures scramble into place when they scroll in ---- */
+    function scramble(el) {
+      var nodes = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n;
+      while ((n = w.nextNode())) if (/\d/.test(n.textContent)) nodes.push({ n: n, t: n.textContent });
+      var t1 = performance.now(), D = 900;
+      (function tick(now) {
+        var k = Math.min(1, (now - t1) / D);
+        nodes.forEach(function (o) { var keep = Math.floor(o.t.length * k); o.n.textContent = o.t.replace(/\d/g, function (d, i) { return i < keep ? d : String(Math.floor(Math.random() * 10)); }); });
+        if (k < 1) requestAnimationFrame(tick); else nodes.forEach(function (o) { o.n.textContent = o.t; });
+      })(t1);
+    }
+    var so = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { scramble(e.target); so.unobserve(e.target); } }); }, { threshold: 0.6 });
+    document.querySelectorAll(".fig").forEach(function (f) { so.observe(f); });
+
+    /* ---- one loop for the field, the ring and the letters ---- */
+    (function loop(now) {
+      // wave step
+      for (var y = 1; y < gh - 1; y++) for (var x = 1, i = y * gw + 1; x < gw - 1; x++, i++) {
+        b[i] = ((a[i - 1] + a[i + 1] + a[i - gw] + a[i + gw]) * 0.5 - b[i]) * 0.972;
+      }
+      var t = a; a = b; b = t;
+      fx.clearRect(0, 0, FW, FH); energy = 0;
+      for (y = 1; y < gh - 1; y++) for (x = 1, i = y * gw + 1; x < gw - 1; x++, i++) {
+        var h = a[i], m = h < 0 ? -h : h; if (m < 0.035) continue; energy += m;
+        var gxd = a[i + 1] - a[i - 1], gyd = a[i + gw] - a[i - gw], sz = 1 + Math.min(3.2, m * 1.5);
+        fx.fillStyle = h > 0 ? "rgba(255,196,77," + Math.min(0.85, m * 0.42) + ")" : "rgba(53,217,154," + Math.min(0.85, m * 0.42) + ")";
+        fx.fillRect((x - 1) * C + gxd * 7 - sz / 2, (y - 1) * C + gyd * 7 - sz / 2, sz, sz);
+      }
+      // ring
+      if (mx > -900) { cxp += (mx - cxp) * 0.2; cyp += (my - cyp) * 0.2; cur.classList.add("on"); cur.style.transform = "translate(" + cxp + "px," + cyp + "px)"; }
+      // letters
+      if (dirty && now > 1400) measure();
+      if (!dirty) for (var k = 0; k < chars.length; k++) {
+        var c = chars[k], dx = c.cx - mx, dy = c.cy - (my + scrollY), d = Math.hypot(dx, dy), R = 190, tx = 0, ty = 0, tr = 0;
+        if (d < R) { var f = (1 - d / R); f *= f; tx = dx / (d + 1) * f * 46; ty = dy / (d + 1) * f * 46; tr = (dx > 0 ? 1 : -1) * f * 14; }
+        c.x += (tx - c.x) * 0.16; c.y += (ty - c.y) * 0.16; c.r += (tr - c.r) * 0.16;
+        if (Math.abs(c.x) + Math.abs(c.y) > 0.05) c.el.style.transform = "translate(" + c.x.toFixed(2) + "px," + c.y.toFixed(2) + "px) rotate(" + c.r.toFixed(2) + "deg)";
+        else if (c.el.style.transform) c.el.style.transform = "";
+      }
+      requestAnimationFrame(loop);
+    })(performance.now());
+  })();
+
+  /* counter: 14M messages a second since page open */
+  var count = document.getElementById("count"), t0 = performance.now(), fmt = new Intl.NumberFormat("en-US");
+
+  /* the order book */
+  var cv = document.getElementById("book"), cx = cv.getContext("2d"), probe = document.getElementById("probe");
+  var N = 56, W = 0, H = 0, dpr = 1, mid = 184.50, tickSz = 0.05;
+  var bids = [], asks = [], sb = [], sa = [], flashes = [], drops = [], hover = null;
+  function shape(i) { return 18 + 62 * Math.pow(i / N, 0.75) + Math.random() * 26; }
+  for (var i = 0; i < N; i++) { bids.push(shape(i)); asks.push(shape(i)); sb.push(bids[i]); sa.push(asks[i]); }
+
+  function size() {
+    var b = cv.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = b.width; H = b.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function step() {
+    // limit orders arrive, weighted toward the touch
+    for (var k = 0; k < 5; k++) {
+      var side = Math.random() < 0.5 ? bids : asks, lv = Math.floor(Math.pow(Math.random(), 1.7) * N), q = 4 + Math.random() * 16;
+      side[lv] += q;
+      if (Math.random() < 0.35) drops.push({ s: side === bids ? -1 : 1, lv: lv, y: 0, v: 2 + Math.random() * 3 });
+    }
+    // cancels
+    for (k = 0; k < 4; k++) { side = Math.random() < 0.5 ? bids : asks; lv = Math.floor(Math.random() * N); side[lv] = Math.max(6, side[lv] - Math.random() * 20); }
+    // a market order crosses the spread and eats the best levels
+    if (Math.random() < 0.10) {
+      side = Math.random() < 0.5 ? bids : asks; var eat = 30 + Math.random() * 120, j = 0;
+      while (eat > 0 && j < 6) { var take = Math.min(side[j], eat); side[j] -= take; eat -= take; j++; }
+      flashes.push({ s: side === bids ? -1 : 1, n: j, a: 1 });
+      if (side[0] < 2) { side.shift(); side.push(shape(N - 1)); var o = side === bids ? asks : bids; o.unshift(8 + Math.random() * 14); o.pop(); mid += side === bids ? -tickSz : tickSz; }
+    }
+    // gentle mean reversion so the book keeps its shape
+    for (i = 0; i < N; i++) { var t = 18 + 62 * Math.pow(i / N, 0.75) + 13; bids[i] += (t - bids[i]) * 0.006; asks[i] += (t - asks[i]) * 0.006; }
+  }
+  function draw() {
+    cx.clearRect(0, 0, W, H);
+    var gap = Math.max(10, W * 0.012), bw = (W / 2 - gap / 2) / N, base = H, top = H * 0.52, maxQ = 150, cumMax = 0, cb = 0, ca = 0;
+    for (i = 0; i < N; i++) { sb[i] += (bids[i] - sb[i]) * 0.14; sa[i] += (asks[i] - sa[i]) * 0.14; cumMax += Math.max(sb[i], sa[i]); }
+    var hs = 0, hl = -1;
+    if (hover) { hs = hover.x < W / 2 ? -1 : 1; hl = (Math.abs(hover.x - W / 2) - gap / 2) / bw; }
+    function bar(sideSign, i, q, rgb) {
+      var x = sideSign < 0 ? W / 2 - gap / 2 - (i + 1) * bw : W / 2 + gap / 2 + i * bw;
+      var h = Math.min(1, q / maxQ) * (base - top) * 0.62, fade = 1 - i / N * 0.72;
+      if (hs === sideSign) { var dd = i - hl, lift = Math.exp(-dd * dd / 14); h *= 1 + 0.6 * lift; fade = Math.min(1, fade + lift * 0.6); }
+      var g = cx.createLinearGradient(0, base - h, 0, base);
+      g.addColorStop(0, "rgba(" + rgb + "," + (0.85 * fade) + ")"); g.addColorStop(1, "rgba(" + rgb + "," + (0.10 * fade) + ")");
+      cx.fillStyle = g; cx.fillRect(x + 1, base - h, Math.max(1, bw - 2), h);
+      cx.fillStyle = "rgba(" + rgb + "," + fade + ")"; cx.fillRect(x + 1, base - h, Math.max(1, bw - 2), 1.5);
+      return x;
+    }
+    for (i = 0; i < N; i++) { bar(-1, i, sb[i], "53,217,154"); bar(1, i, sa[i], "255,90,82"); }
+    // cumulative depth curves
+    function curve(sign, arr, rgb) {
+      var c = 0; cx.beginPath(); cx.moveTo(W / 2 + sign * gap / 2, base);
+      for (var i = 0; i < N; i++) { c += arr[i]; var x = W / 2 + sign * (gap / 2 + (i + 1) * bw), y = base - (c / cumMax) * (base - top); cx.lineTo(W / 2 + sign * (gap / 2 + i * bw), y); cx.lineTo(x, y); }
+      cx.strokeStyle = "rgba(" + rgb + ",.55)"; cx.lineWidth = 1.25; cx.stroke();
+      cx.lineTo(W / 2 + sign * (gap / 2 + N * bw), base); cx.closePath(); cx.fillStyle = "rgba(" + rgb + ",.045)"; cx.fill();
+    }
+    curve(-1, sb, "53,217,154"); curve(1, sa, "255,90,82");
+    // incoming orders falling onto their level
+    for (i = drops.length - 1; i >= 0; i--) {
+      var d = drops[i]; d.y += d.v; d.v *= 1.06;
+      var x = d.s < 0 ? W / 2 - gap / 2 - (d.lv + 0.5) * bw : W / 2 + gap / 2 + (d.lv + 0.5) * bw, yy = top * 0.9 + d.y;
+      var lim = base - Math.min(1, (d.s < 0 ? sb : sa)[d.lv] / maxQ) * (base - top) * 0.62;
+      if (yy >= lim) { drops.splice(i, 1); continue; }
+      cx.fillStyle = d.s < 0 ? "rgba(53,217,154,.8)" : "rgba(255,90,82,.8)"; cx.fillRect(x - 1, yy - 10, 2, 10);
+    }
+    // trades flash at the touch
+    for (i = flashes.length - 1; i >= 0; i--) {
+      var f = flashes[i], fw = f.n * bw, fx = f.s < 0 ? W / 2 - gap / 2 - fw : W / 2 + gap / 2;
+      cx.fillStyle = "rgba(255,196,77," + (0.30 * f.a) + ")"; cx.fillRect(fx, top, fw, base - top);
+      cx.fillStyle = "rgba(255,196,77," + f.a + ")"; cx.fillRect(W / 2 - 1, top - 30 * f.a, 2, base - top + 30 * f.a);
+      f.a -= 0.045; if (f.a <= 0) flashes.splice(i, 1);
+    }
+    // mid price
+    cx.font = "500 11px 'Martian Mono', ui-monospace, monospace"; cx.textAlign = "center"; cx.fillStyle = "rgba(238,241,234,.75)";
+    cx.fillText(mid.toFixed(2), W / 2, top - 8);
+    // hover crosshair
+    if (hover) {
+      var dx = hover.x - W / 2, s = dx < 0 ? -1 : 1, lv2 = Math.floor((Math.abs(dx) - gap / 2) / bw);
+      if (lv2 >= 0 && lv2 < N && hover.y > top * 0.6) {
+        var hx = s < 0 ? W / 2 - gap / 2 - (lv2 + 1) * bw : W / 2 + gap / 2 + lv2 * bw, arr = s < 0 ? sb : sa, c = 0;
+        for (i = 0; i <= lv2; i++) c += arr[i];
+        cx.fillStyle = "rgba(238,241,234,.10)"; cx.fillRect(hx, top * 0.6, bw, base - top * 0.6);
+        var px = mid + s * (lv2 + 1) * tickSz;
+        probe.innerHTML = (s < 0 ? "bid " : "ask ") + "<b>" + px.toFixed(2) + "</b> · size <b>" + Math.round(arr[lv2] * 10) + "</b><br>depth to here <b>" + fmt.format(Math.round(c * 10)) + "</b>";
+      }
+    }
+  }
+  var last = 0, acc = 0, running = true;
+  function frame(now) {
+    if (!running) return;
+    var dt = Math.min(64, now - last); last = now; acc += dt;
+    while (acc >= 33) { step(); acc -= 33; }
+    draw();
+    count.textContent = fmt.format(Math.floor((now - t0) / 1000 * 14e6));
+    requestAnimationFrame(frame);
+  }
+  size(); window.addEventListener("resize", function () { size(); if (still) draw(); });
+  cv.addEventListener("pointermove", function (e) { var b = cv.getBoundingClientRect(); hover = { x: e.clientX - b.left, y: e.clientY - b.top }; if (still) draw(); });
+  cv.addEventListener("pointerleave", function () { hover = null; probe.innerHTML = 'move over the book to read a level<br><span class="hint">click it to send a market order</span>'; });
+  // click the book: a market order sweeps that side up to the level you clicked
+  cv.addEventListener("pointerdown", function (e) {
+    var b = cv.getBoundingClientRect(), x = e.clientX - b.left, gap = Math.max(10, W * 0.012), bw = (W / 2 - gap / 2) / N;
+    var side = x < W / 2 ? bids : asks, n = Math.max(2, Math.min(N, Math.ceil((Math.abs(x - W / 2) - gap / 2) / bw)));
+    for (var j = 0; j < n; j++) side[j] *= 0.08;
+    flashes.push({ s: side === bids ? -1 : 1, n: n, a: 1.6 });
+    for (j = 0; j < 26; j++) drops.push({ s: Math.random() < .5 ? -1 : 1, lv: Math.floor(Math.random() * n), y: -Math.random() * 60, v: 3 + Math.random() * 4 });
+    mid += (side === bids ? -1 : 1) * tickSz * Math.round(n / 6);
+  });
+  if (still) { for (i = 0; i < N; i++) { sb[i] = bids[i]; sa[i] = asks[i]; } draw(); }
+  else {
+    new IntersectionObserver(function (es) {
+      var on = es[0].isIntersecting;
+      if (on && !running) { running = true; last = performance.now(); requestAnimationFrame(frame); } else if (!on) running = false;
+    }).observe(cv);
+    last = performance.now(); requestAnimationFrame(frame);
+  }
+})();
+</script>
+</body>
+</html>
