@@ -132,6 +132,56 @@ h2 { font: 800 clamp(30px, 4.6vw, 54px)/1 var(--display); text-transform: upperc
 .end p { max-width: 52ch; color: #cfd6d2; margin: 26px 0 0; }
 .end .fine { display: flex; flex-wrap: wrap; gap: 8px 30px; justify-content: space-between; margin-top: clamp(50px, 7vw, 90px); font: 400 12px/1.6 var(--mono); color: var(--muted); }
 
+/* ---------- intro: roll to enter ---------- */
+#intro { position: fixed; inset: 0; z-index: 15; display: none; place-items: center; text-align: center; overflow: hidden; }
+#intro.show { display: grid; }
+#intro::before, #intro::after { content: ""; position: absolute; top: 0; bottom: 0; width: 50.5%; background: var(--night); z-index: -1; transition: transform 1s cubic-bezier(.7,0,.2,1); }
+#intro::before { left: 0; } #intro::after { right: 0; }
+#intro.open::before { box-shadow: 3px 0 0 var(--bid), 30px 0 80px rgba(53,217,154,.5); } #intro.open::after { box-shadow: -3px 0 0 var(--ask), -30px 0 80px rgba(255,90,82,.5); }
+#intro.open::before { transform: translateX(-101%); } #intro.open::after { transform: translateX(101%); }
+#fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; transition: opacity .5s; }
+#intro.open #fx { opacity: 0; }
+#intro .in { position: relative; z-index: 1; }
+#intro.shake .in { animation: shake .5s cubic-bezier(.3,.7,.3,1); }
+@keyframes shake { 0% { transform: translate(0,14px) scale(1.03);} 20% { transform: translate(-9px,-7px);} 40% { transform: translate(8px,5px);} 60% { transform: translate(-5px,3px);} 80% { transform: translate(3px,-2px);} 100% { transform: none; } }
+#intro.won .t { animation: pop .9s cubic-bezier(.2,1.5,.4,1); }
+@keyframes pop { 0% { letter-spacing: .5em; filter: blur(14px); opacity: 0; } 60% { filter: blur(0); opacity: 1; } 100% { letter-spacing: 0; } }
+#intro.won .die { filter: drop-shadow(0 0 34px rgba(255,196,77,.9)); }
+#intro .flash { position: absolute; inset: 0; background: var(--gold); opacity: 0; pointer-events: none; z-index: 2; }
+#intro.won .flash { animation: flash .7s ease-out; }
+@keyframes flash { 0% { opacity: .75; } 100% { opacity: 0; } }
+#intro .in { transition: opacity .45s, transform .6s; padding: 20px; }
+#intro.open .in { opacity: 0; transform: scale(1.25); }
+#intro .k { font: 500 12px/1.5 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0; }
+#intro .t { font: 900 clamp(46px, 9vw, 110px)/.9 var(--display); text-transform: uppercase; margin: 14px 0 0; min-height: .9em; font-variant-numeric: tabular-nums; transition: color .3s, transform .5s cubic-bezier(.2,1.6,.4,1); }
+#intro.won .t { color: var(--gold); transform: scale(1.9); margin: 34px 0 30px; text-shadow: 0 0 60px rgba(255,196,77,.55); }
+#intro .s { font: 400 13px/1.7 var(--mono); color: var(--muted); margin: 18px 0 0; min-height: 3.4em; }
+#intro .s b { color: var(--gold); font-weight: 500; }
+#dice { display: flex; gap: clamp(34px, 7vw, 70px); justify-content: center; margin: clamp(34px, 7vh, 70px) auto 0; padding: 30px; perspective: 900px; background: none; border: 0; cursor: pointer; }
+#dice:focus-visible { outline: 2px solid var(--gold); outline-offset: 6px; }
+.die { --d: clamp(84px, 13vw, 128px); width: var(--d); height: var(--d); animation: bob 3.2s ease-in-out infinite; }
+.die:nth-child(2) { animation-delay: -1.6s; }
+#dice:hover .die { filter: drop-shadow(0 0 26px rgba(255,196,77,.55)); }
+.die { perspective: 700px; transition: filter .3s; }
+.die, .cube { display: block; }
+.cube { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(-24deg) rotateY(32deg); transition: transform 1.7s cubic-bezier(.15,.75,.2,1); }
+.die:nth-child(2) .cube { transform: rotateX(-18deg) rotateY(-38deg); }
+.face { position: absolute; inset: 0; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 14%; gap: 4%; border-radius: 16%;
+  background: radial-gradient(circle at 30% 25%, #ffffff, #e4e8df 70%, #c9cec5); box-shadow: inset 0 0 0 1px rgba(6,9,11,.18); backface-visibility: hidden; }
+.face i { border-radius: 50%; } .face i.p { background: radial-gradient(circle at 35% 30%, #2a343a, #06090b); }
+.face.one i.p { background: radial-gradient(circle at 35% 30%, #ff8a82, #d4332b); transform: scale(1.35); }
+.f1 { transform: translateZ(calc(var(--d) / 2)); } .f6 { transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); }
+.f2 { transform: rotateY(90deg) translateZ(calc(var(--d) / 2)); } .f5 { transform: rotateY(-90deg) translateZ(calc(var(--d) / 2)); }
+.f3 { transform: rotateX(90deg) translateZ(calc(var(--d) / 2)); } .f4 { transform: rotateX(-90deg) translateZ(calc(var(--d) / 2)); }
+#intro.rolling .die { animation: toss 1.7s cubic-bezier(.3,0,.4,1) both; }
+#intro.rolling .die:nth-child(2) { animation-name: toss2; }
+@keyframes bob { 50% { transform: translateY(-14px) rotate(3deg); } }
+@keyframes toss { 0% { transform: none; } 28% { transform: translate(-40px, -190px) rotate(-40deg); } 62% { transform: translate(8px, 10px); } 76% { transform: translate(0, -34px); } 88% { transform: translateY(4px); } 100% { transform: none; } }
+@keyframes toss2 { 0% { transform: none; } 32% { transform: translate(46px, -230px) rotate(50deg); } 66% { transform: translate(-8px, 10px); } 80% { transform: translate(0, -26px); } 90% { transform: translateY(4px); } 100% { transform: none; } }
+#skip { position: absolute; right: 22px; bottom: 20px; background: none; border: 0; color: var(--muted); font: 400 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; padding: 10px; }
+#skip:hover { color: var(--ink); }
+html.locked, html.locked body { overflow: hidden; }
+
 /* ---------- interaction layers ---------- */
 #field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 20; pointer-events: none; mix-blend-mode: screen; }
 #prog { position: fixed; left: 0; top: 0; height: 2px; width: 100%; background: var(--gold); transform-origin: left; transform: scaleX(0); z-index: 30; }
@@ -172,6 +222,27 @@ h2 { font: 800 clamp(30px, 4.6vw, 54px)/1 var(--display); text-transform: upperc
 <canvas id="field" aria-hidden="true"></canvas>
 <div id="prog" aria-hidden="true"></div>
 <div id="cur" aria-hidden="true"></div>
+<div id="intro" role="dialog" aria-label="Roll the dice to enter">
+  <canvas id="fx" aria-hidden="true"></canvas><div class="flash" aria-hidden="true"></div>
+  <div class="in">
+    <p class="k">highroll.here</p>
+    <p class="t" id="introT" aria-live="polite">Roll to enter</p>
+    <button id="dice" type="button" aria-label="Roll the dice">
+      <span class="die"><span class="cube" id="c1"></span></span>
+      <span class="die"><span class="cube" id="c2"></span></span>
+    </button>
+    <p class="s" id="introS">Click the dice.</p>
+  </div>
+  <button id="skip" type="button">Skip →</button>
+</div>
+<script>
+/* show the intro before the first paint, once per visit, and never for visitors who asked for less motion */
+(function () {
+  var seen = false; try { seen = sessionStorage.getItem("rolled") === "1"; } catch (e) {}
+  if (seen || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.getElementById("intro").classList.add("show"); document.documentElement.classList.add("locked");
+})();
+</script>
 
 <header class="hero" id="top">
   <div class="bar">
@@ -522,6 +593,83 @@ h2 { font: 800 clamp(30px, 4.6vw, 54px)/1 var(--display); text-transform: upperc
       }
       requestAnimationFrame(loop);
     })(performance.now());
+  })();
+
+  /* ---- intro: two loaded dice. Every roll is a natural (7 or 11), the instant win on a first throw ---- */
+  (function () {
+    var intro = document.getElementById("intro"); if (!intro.classList.contains("show")) { intro.remove(); return; }
+    var PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+    var SHOW = { 1: [0, 0], 6: [0, 180], 2: [0, -90], 5: [0, 90], 3: [-90, 0], 4: [90, 0] };   // cube rotation that brings face n to the front
+    ["c1", "c2"].forEach(function (id) {
+      var c = document.getElementById(id);
+      for (var n = 1; n <= 6; n++) { var f = document.createElement("span"); f.className = "face f" + n + (n === 1 ? " one" : "");
+        for (var k = 0; k < 9; k++) { var d = document.createElement("i"); if (PIPS[n].indexOf(k) >= 0) d.className = "p"; f.appendChild(d); } c.appendChild(f); }
+    });
+    /* effects canvas: rotating light rays and rising sparks at rest, streaks during the throw, an explosion on the win */
+    var fxc = document.getElementById("fx"), g = fxc.getContext("2d"), FW2, FH2, parts = [], rings = [], mode = 0, ang = 0, boost = 0;
+    function fxsize() { var d = Math.min(devicePixelRatio || 1, 2); FW2 = innerWidth; FH2 = innerHeight; fxc.width = FW2 * d; fxc.height = FH2 * d; g.setTransform(d, 0, 0, d, 0, 0); }
+    fxsize(); addEventListener("resize", fxsize);
+    var COL = ["255,196,77", "255,196,77", "238,241,234", "53,217,154", "255,90,82"];
+    function spark(x, y, vx, vy, life, sz, c) { parts.push({ x: x, y: y, vx: vx, vy: vy, l: life, m: life, s: sz, c: c, r: Math.random() * 6.28, vr: (Math.random() - .5) * .5 }); }
+    function burst() {
+      var cx = FW2 / 2, cy = FH2 / 2;
+      for (var i = 0; i < 340; i++) { var a = Math.random() * 6.283, v = 4 + Math.random() * 22; spark(cx, cy, Math.cos(a) * v, Math.sin(a) * v - 4, 60 + Math.random() * 70, 3 + Math.random() * 9, COL[i % COL.length]); }
+      for (i = 0; i < 4; i++) rings.push({ r: 20, v: 16 + i * 9, a: 1 });
+    }
+    (function fxloop() {
+      if (!intro.isConnected) return;
+      g.clearRect(0, 0, FW2, FH2);
+      var cx = FW2 / 2, cy = FH2 / 2, R = Math.hypot(FW2, FH2);
+      boost += ((mode === 1 ? 1 : mode === 2 ? .45 : 0) - boost) * .06; ang += .0016 + boost * .05;
+      // light rays
+      for (var i = 0; i < 28; i++) {
+        var a = ang + i * 6.283 / 28, w = .035 + .02 * Math.sin(ang * 6 + i);
+        g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, R, a - w, a + w); g.closePath();
+        g.fillStyle = "rgba(" + (i % 7 === 0 ? "53,217,154" : i % 5 === 0 ? "255,90,82" : "255,196,77") + "," + (.022 + boost * .075) + ")"; g.fill();
+      }
+      var halo = g.createRadialGradient(cx, cy, 0, cx, cy, Math.min(FW2, FH2) * (.42 + boost * .25));
+      halo.addColorStop(0, "rgba(255,196,77," + (.13 + boost * .22) + ")"); halo.addColorStop(1, "rgba(255,196,77,0)"); g.fillStyle = halo; g.fillRect(0, 0, FW2, FH2);
+      // ambient sparks rise; during the throw they streak outward from the centre
+      if (mode === 0 && Math.random() < .5) spark(Math.random() * FW2, FH2 + 10, (Math.random() - .5) * .6, -1 - Math.random() * 2.2, 220, 1.5 + Math.random() * 2.5, COL[Math.floor(Math.random() * 3)]);
+      if (mode === 1) for (i = 0; i < 7; i++) { a = Math.random() * 6.283; var v = 14 + Math.random() * 22; spark(cx + Math.cos(a) * 60, cy + Math.sin(a) * 60, Math.cos(a) * v, Math.sin(a) * v, 34, 2, COL[i % 3]); }
+      for (i = parts.length - 1; i >= 0; i--) {
+        var p = parts[i]; p.l--; if (p.l <= 0) { parts.splice(i, 1); continue; }
+        p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        if (mode === 2) { p.vy += .32; p.vx *= .985; p.vy *= .985; }
+        var al = Math.min(1, p.l / p.m * 1.6);
+        if (mode === 1 || p.m === 34) { g.strokeStyle = "rgba(" + p.c + "," + al * .8 + ")"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * 2.4, p.y - p.vy * 2.4); g.stroke(); }
+        else { g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = "rgba(" + p.c + "," + al + ")"; g.fillRect(-p.s / 2, -p.s / 4 * Math.abs(Math.cos(p.r * 2)) - .5, p.s, p.s / 2 * Math.abs(Math.cos(p.r * 2)) + 1); g.restore(); }
+      }
+      for (i = rings.length - 1; i >= 0; i--) { var q = rings[i]; q.r += q.v; q.a *= .955; if (q.a < .02) { rings.splice(i, 1); continue; }
+        g.strokeStyle = "rgba(255,196,77," + q.a + ")"; g.lineWidth = 2 + q.a * 10; g.beginPath(); g.arc(cx, cy, q.r, 0, 6.283); g.stroke(); }
+      requestAnimationFrame(fxloop);
+    })();
+    var T = document.getElementById("introT"), S = document.getElementById("introS"), dice = document.getElementById("dice"), done = false, rolled = false;
+    function enter() {
+      if (done) return; done = true;
+      try { sessionStorage.setItem("rolled", "1"); } catch (e) {}
+      intro.classList.add("open"); document.documentElement.classList.remove("locked"); t0 = performance.now();
+      try { window.dispatchEvent(new PointerEvent("pointerdown", { clientX: innerWidth / 2, clientY: innerHeight / 2 })); window.dispatchEvent(new PointerEvent("pointerup")); } catch (e) {}
+      setTimeout(function () { intro.remove(); }, 1100);
+    }
+    dice.addEventListener("click", function () {
+      if (rolled) return; rolled = true; dice.blur();
+      var wins = [[1, 6], [2, 5], [3, 4], [4, 3], [5, 2], [6, 1], [5, 6], [6, 5]], w = wins[Math.floor(Math.random() * wins.length)], sum = w[0] + w[1];
+      intro.classList.add("rolling"); S.textContent = "…"; mode = 1;
+      setTimeout(function () { intro.classList.add("shake"); }, 1050);
+      [["c1", w[0], 3, 2], ["c2", w[1], 2, 4]].forEach(function (a) {
+        var r = SHOW[a[1]]; document.getElementById(a[0]).style.transform = "rotateX(" + (r[0] + 360 * a[2]) + "deg) rotateY(" + (r[1] + 360 * a[3]) + "deg)";
+      });
+      var spin = setInterval(function () { T.textContent = String(2 + Math.floor(Math.random() * 11)); }, 60);
+      setTimeout(function () {
+        clearInterval(spin); T.textContent = String(sum); intro.classList.remove("shake"); void intro.offsetWidth; intro.classList.add("won", "shake"); mode = 2; burst();
+        S.innerHTML = "<b>" + w[0] + " + " + w[1] + ". A natural: instant win.</b><br>The dice are loaded. The numbers on the next page are not.";
+        try { window.dispatchEvent(new PointerEvent("pointerdown", { clientX: innerWidth / 2, clientY: innerHeight / 2 })); window.dispatchEvent(new PointerEvent("pointerup")); } catch (e) {}
+        setTimeout(enter, 1900);
+      }, 1750);
+    });
+    document.getElementById("skip").addEventListener("click", enter);
+    dice.focus({ preventScroll: true });
   })();
 
   /* counter: 14M messages a second since page open */
