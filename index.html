@@ -169,6 +169,16 @@ h2 { font: 800 clamp(30px, 4.6vw, 54px)/1 var(--display); text-transform: upperc
 .face { position: absolute; inset: 0; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 14%; gap: 4%; border-radius: 16%;
   background: radial-gradient(circle at 30% 25%, #ffffff, #e4e8df 70%, #c9cec5); box-shadow: inset 0 0 0 1px rgba(6,9,11,.18); backface-visibility: hidden; }
 .face i { border-radius: 50%; } .face i.p { background: radial-gradient(circle at 35% 30%, #2a343a, #06090b); }
+.face.eight i.p { background: radial-gradient(circle at 35% 30%, #ffe08a, #b8860b); }
+#dice { position: relative; min-height: clamp(190px, 30vh, 280px); min-width: min(88vw, 520px); align-items: center; }
+#dice canvas.d3 { position: absolute; left: 50%; top: 50%; width: min(100vw, 900px); height: min(84vh, 680px); transform: translate(-50%, -52%); pointer-events: none; opacity: 0; transition: opacity .6s, transform .9s cubic-bezier(.6,0,.2,1); }
+#dice.three canvas.d3 { opacity: 1; }
+#dice.three .die { visibility: hidden; }
+#intro.open #dice canvas.d3 { opacity: 0; transform: translate(-50%, -52%) scale(2.2); }
+#intro .t span { display: inline-block; animation: wave 2.4s ease-in-out infinite; }
+#intro.rolling .t { animation: glitch .12s steps(2) infinite; }
+@keyframes wave { 50% { transform: translateY(-7px); } }
+@keyframes glitch { 0% { text-shadow: 3px 0 var(--ask), -3px 0 var(--bid); } 100% { text-shadow: -3px 0 var(--ask), 3px 0 var(--bid); } }
 .face.one i.p { background: radial-gradient(circle at 35% 30%, #ff8a82, #d4332b); transform: scale(1.35); }
 .f1 { transform: translateZ(calc(var(--d) / 2)); } .f6 { transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); }
 .f2 { transform: rotateY(90deg) translateZ(calc(var(--d) / 2)); } .f5 { transform: rotateY(-90deg) translateZ(calc(var(--d) / 2)); }
@@ -226,7 +236,7 @@ html.locked, html.locked body { overflow: hidden; }
   <canvas id="fx" aria-hidden="true"></canvas><div class="flash" aria-hidden="true"></div>
   <div class="in">
     <p class="k">highroll.here</p>
-    <p class="t" id="introT" aria-live="polite">Roll to enter</p>
+    <p class="t" id="introT" aria-live="polite"><span style="animation-delay:0.00s">R</span><span style="animation-delay:-0.12s">o</span><span style="animation-delay:-0.24s">l</span><span style="animation-delay:-0.36s">l</span><span style="animation-delay:-0.48s">&nbsp;</span><span style="animation-delay:-0.60s">t</span><span style="animation-delay:-0.72s">o</span><span style="animation-delay:-0.84s">&nbsp;</span><span style="animation-delay:-0.96s">e</span><span style="animation-delay:-1.08s">n</span><span style="animation-delay:-1.20s">t</span><span style="animation-delay:-1.32s">e</span><span style="animation-delay:-1.44s">r</span></p>
     <button id="dice" type="button" aria-label="Roll the dice">
       <span class="die"><span class="cube" id="c1"></span></span>
       <span class="die"><span class="cube" id="c2"></span></span>
@@ -598,15 +608,15 @@ html.locked, html.locked body { overflow: hidden; }
   /* ---- intro: two loaded dice. Every roll is a natural (7 or 11), the instant win on a first throw ---- */
   (function () {
     var intro = document.getElementById("intro"); if (!intro.classList.contains("show")) { intro.remove(); return; }
-    var PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+    var PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 1, 2, 3, 5, 6, 7, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };   // the fourth face carries a lucky eight, never a four
     var SHOW = { 1: [0, 0], 6: [0, 180], 2: [0, -90], 5: [0, 90], 3: [-90, 0], 4: [90, 0] };   // cube rotation that brings face n to the front
     ["c1", "c2"].forEach(function (id) {
       var c = document.getElementById(id);
-      for (var n = 1; n <= 6; n++) { var f = document.createElement("span"); f.className = "face f" + n + (n === 1 ? " one" : "");
+      for (var n = 1; n <= 6; n++) { var f = document.createElement("span"); f.className = "face f" + n + (n === 1 ? " one" : n === 4 ? " eight" : "");
         for (var k = 0; k < 9; k++) { var d = document.createElement("i"); if (PIPS[n].indexOf(k) >= 0) d.className = "p"; f.appendChild(d); } c.appendChild(f); }
     });
     /* effects canvas: rotating light rays and rising sparks at rest, streaks during the throw, an explosion on the win */
-    var fxc = document.getElementById("fx"), g = fxc.getContext("2d"), FW2, FH2, parts = [], rings = [], mode = 0, ang = 0, boost = 0;
+    var fxc = document.getElementById("fx"), g = fxc.getContext("2d"), FW2, FH2, parts = [], rings = [], mode = 0, ang = 0, boost = 0, fountain = 0;
     function fxsize() { var d = Math.min(devicePixelRatio || 1, 2); FW2 = innerWidth; FH2 = innerHeight; fxc.width = FW2 * d; fxc.height = FH2 * d; g.setTransform(d, 0, 0, d, 0, 0); }
     fxsize(); addEventListener("resize", fxsize);
     var COL = ["255,196,77", "255,196,77", "238,241,234", "53,217,154", "255,90,82"];
@@ -632,6 +642,7 @@ html.locked, html.locked body { overflow: hidden; }
       // ambient sparks rise; during the throw they streak outward from the centre
       if (mode === 0 && Math.random() < .5) spark(Math.random() * FW2, FH2 + 10, (Math.random() - .5) * .6, -1 - Math.random() * 2.2, 220, 1.5 + Math.random() * 2.5, COL[Math.floor(Math.random() * 3)]);
       if (mode === 1) for (i = 0; i < 7; i++) { a = Math.random() * 6.283; var v = 14 + Math.random() * 22; spark(cx + Math.cos(a) * 60, cy + Math.sin(a) * 60, Math.cos(a) * v, Math.sin(a) * v, 34, 2, COL[i % 3]); }
+      if (fountain > 0) { fountain--; for (i = 0; i < 10; i++) { var sd = i % 2 ? 1 : -1; spark(sd < 0 ? 0 : FW2, FH2, -sd * (5 + Math.random() * 12), -14 - Math.random() * 16, 90 + Math.random() * 50, 3 + Math.random() * 8, COL[i % COL.length]); } }
       for (i = parts.length - 1; i >= 0; i--) {
         var p = parts[i]; p.l--; if (p.l <= 0) { parts.splice(i, 1); continue; }
         p.x += p.vx; p.y += p.vy; p.r += p.vr;
@@ -648,21 +659,22 @@ html.locked, html.locked body { overflow: hidden; }
     function enter() {
       if (done) return; done = true;
       try { sessionStorage.setItem("rolled", "1"); } catch (e) {}
-      intro.classList.add("open"); document.documentElement.classList.remove("locked"); t0 = performance.now();
+      intro.classList.add("open"); document.documentElement.classList.remove("locked"); if (window.__dice3d) window.__dice3d.out(); t0 = performance.now();
       try { window.dispatchEvent(new PointerEvent("pointerdown", { clientX: innerWidth / 2, clientY: innerHeight / 2 })); window.dispatchEvent(new PointerEvent("pointerup")); } catch (e) {}
       setTimeout(function () { intro.remove(); }, 1100);
     }
     dice.addEventListener("click", function () {
       if (rolled) return; rolled = true; dice.blur();
-      var wins = [[1, 6], [2, 5], [3, 4], [4, 3], [5, 2], [6, 1], [5, 6], [6, 5]], w = wins[Math.floor(Math.random() * wins.length)], sum = w[0] + w[1];
+      var wins = [[1, 6], [6, 1], [2, 5], [5, 2], [5, 6], [6, 5]], w = wins[Math.floor(Math.random() * wins.length)], sum = w[0] + w[1];
       intro.classList.add("rolling"); S.textContent = "…"; mode = 1;
       setTimeout(function () { intro.classList.add("shake"); }, 1050);
       [["c1", w[0], 3, 2], ["c2", w[1], 2, 4]].forEach(function (a) {
         var r = SHOW[a[1]]; document.getElementById(a[0]).style.transform = "rotateX(" + (r[0] + 360 * a[2]) + "deg) rotateY(" + (r[1] + 360 * a[3]) + "deg)";
       });
-      var spin = setInterval(function () { T.textContent = String(2 + Math.floor(Math.random() * 11)); }, 60);
+      var NUMS = [2, 3, 5, 6, 7, 8, 9, 10, 11, 12], spin = setInterval(function () { T.textContent = String(NUMS[Math.floor(Math.random() * NUMS.length)]); }, 60);
+      if (window.__dice3d) window.__dice3d.roll(w[0], w[1]);
       setTimeout(function () {
-        clearInterval(spin); T.textContent = String(sum); intro.classList.remove("shake"); void intro.offsetWidth; intro.classList.add("won", "shake"); mode = 2; burst();
+        clearInterval(spin); T.textContent = String(sum); intro.classList.remove("shake"); void intro.offsetWidth; intro.classList.add("won", "shake"); mode = 2; burst(); fountain = 70; if (window.__dice3d) window.__dice3d.win();
         S.innerHTML = "<b>" + w[0] + " + " + w[1] + ". A natural: instant win.</b><br>The dice are loaded. The numbers on the next page are not.";
         try { window.dispatchEvent(new PointerEvent("pointerdown", { clientX: innerWidth / 2, clientY: innerHeight / 2 })); window.dispatchEvent(new PointerEvent("pointerup")); } catch (e) {}
         setTimeout(enter, 1900);
@@ -791,6 +803,139 @@ html.locked, html.locked body { overflow: hidden; }
     last = performance.now(); requestAnimationFrame(frame);
   }
 })();
+</script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<script type="module">
+/* The intro dice, rendered in 3D: polished resin with engraved pips, studio reflections and real shadows.
+   If this fails to load, the CSS dice underneath are used instead. */
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const intro = document.getElementById("intro"), btn = document.getElementById("dice");
+if (intro && intro.isConnected && intro.classList.contains("show") && !intro.classList.contains("rolling")) { try { init(); } catch (e) { console.warn("3D dice unavailable", e); } }
+
+function init() {
+  const canvas = document.createElement("canvas"); canvas.className = "d3"; canvas.setAttribute("aria-hidden", "true"); btn.appendChild(canvas);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.82;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene();
+  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 60), camHome = new THREE.Vector3(0, 9.4, 9.1);
+  function size() { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < 520 ? 44 : 32; camera.updateProjectionMatrix(); }
+  size(); addEventListener("resize", size);
+
+  const key = new THREE.DirectionalLight(0xfff4e0, 1.5); key.position.set(3.5, 9, 4.5); key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 7; key.shadow.bias = -0.0004;
+  Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 30 }); scene.add(key);
+  const rim = new THREE.DirectionalLight(0x35d99a, 0.9); rim.position.set(-6, 3, -4); scene.add(rim);
+  const rim2 = new THREE.DirectionalLight(0xff5a52, 0.7); rim2.position.set(6, 2, -5); scene.add(rim2);
+  const glow = new THREE.PointLight(0xffc44d, 0, 14, 1.6); glow.position.set(0, 1.6, 0.6); scene.add(glow);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.55 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+
+  /* face textures: a colour map and a bump map, so the pips are drilled into the surface */
+  const LAY = {
+    1: [[.5, .5]], 2: [[.27, .27], [.73, .73]], 3: [[.25, .25], [.5, .5], [.75, .75]],
+    5: [[.26, .26], [.74, .26], [.5, .5], [.26, .74], [.74, .74]],
+    6: [[.28, .23], [.28, .5], [.28, .77], [.72, .23], [.72, .5], [.72, .77]],
+    8: [[.24, .23], [.5, .23], [.76, .23], [.35, .5], [.65, .5], [.24, .77], [.5, .77], [.76, .77]]   // a lucky eight where a four would be
+  };
+  function face(n) {
+    const S = 512, c = document.createElement("canvas"), b = document.createElement("canvas"); c.width = c.height = b.width = b.height = S;
+    const g = c.getContext("2d"), h = b.getContext("2d");
+    const base = g.createRadialGradient(S * .36, S * .3, 30, S / 2, S / 2, S * .85); base.addColorStop(0, "#f4efe1"); base.addColorStop(1, "#ddd4bd");
+    g.fillStyle = base; g.fillRect(0, 0, S, S);
+    for (let i = 0; i < 7000; i++) { g.fillStyle = Math.random() < .5 ? "rgba(255,255,255,.05)" : "rgba(120,105,80,.045)"; g.fillRect(Math.random() * S, Math.random() * S, 1.6, 1.6); }
+    h.fillStyle = "#fff"; h.fillRect(0, 0, S, S);
+    const r = (n === 1 ? .15 : n === 8 ? .074 : .088) * S;
+    LAY[n].forEach(([u, v]) => {
+      const x = u * S, y = v * S, pg = g.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r);
+      if (n === 1) { pg.addColorStop(0, "#7d0a12"); pg.addColorStop(1, "#d81e2c"); }
+      else if (n === 8) { pg.addColorStop(0, "#8a6410"); pg.addColorStop(1, "#f0c552"); }
+      else { pg.addColorStop(0, "#020203"); pg.addColorStop(1, "#26262b"); }
+      g.fillStyle = pg; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
+      g.strokeStyle = "rgba(255,255,255,.5)"; g.lineWidth = r * .09; g.beginPath(); g.arc(x, y, r * .93, .35, 1.35); g.stroke();
+      g.strokeStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.arc(x, y, r * .97, 3.5, 4.6); g.stroke();
+      const bg = h.createRadialGradient(x, y, r * .55, x, y, r * 1.12); bg.addColorStop(0, "#000"); bg.addColorStop(1, "#fff");
+      h.fillStyle = bg; h.beginPath(); h.arc(x, y, r * 1.12, 0, 6.283); h.fill();
+    });
+    const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+    return new THREE.MeshPhysicalMaterial({ map, bumpMap: new THREE.CanvasTexture(b), bumpScale: 4, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 0.75, ior: 1.5 });
+  }
+  const mats = [3, 8, 1, 6, 2, 5].map(face);   // +x, -x, +y, -y, +z, -z: opposite faces still pair up as on a real die
+  const geo = new RoundedBoxGeometry(1, 1, 1, 8, 0.13);
+  { const per = geo.attributes.position.count / 6; geo.clearGroups(); for (let i = 0; i < 6; i++) geo.addGroup(i * per, per, i); }   // one material per side
+  const E = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z));
+  const UP = { 1: E(0, 0, 0), 6: E(Math.PI, 0, 0), 2: E(-Math.PI / 2, 0, 0), 5: E(Math.PI / 2, 0, 0), 3: E(0, 0, Math.PI / 2) };   // rotation that puts each value on top
+  const dice = [-1, 1].map((side, i) => {
+    const m = new THREE.Mesh(geo, mats); m.castShadow = true; m.position.set(side * 1.05, 1.3, 0); m.quaternion.copy(E(.5 + i, .6 - i * 1.3, .2)); scene.add(m);
+    return { m, side, ph: i * 2.1, q0: new THREE.Quaternion(), q1: new THREE.Quaternion(), p0: new THREE.Vector3(), p1: new THREE.Vector3(), axis: new THREE.Vector3(), turns: 4 };
+  });
+
+  let mode = "idle", t0 = 0, tw = 0, hover = 0, hoverT = 0, px = 0, py = 0;
+  btn.addEventListener("pointerenter", () => hoverT = 1); btn.addEventListener("pointerleave", () => hoverT = 0);
+  addEventListener("pointermove", e => { px = e.clientX / innerWidth - .5; py = e.clientY / innerHeight - .5; }, { passive: true });
+  const D = 1700, tmpQ = new THREE.Quaternion(), spinQ = new THREE.Quaternion(), yawQ = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), dq = new THREE.Quaternion();
+  function arc(u) {   // height above rest: one big throw, then two bounces
+    if (u < .5) { const s = u / .5; return 4 * 3.1 * s * (1 - s); }
+    if (u < .78) { const s = (u - .5) / .28; return 4 * .85 * s * (1 - s); }
+    if (u < .93) { const s = (u - .78) / .15; return 4 * .24 * s * (1 - s); }
+    return 0;
+  }
+  window.__dice3d = {
+    roll(a, b) {
+      mode = "roll"; t0 = performance.now();
+      dice.forEach((d, i) => {
+        d.q0.copy(d.m.quaternion); d.p0.copy(d.m.position);
+        d.q1.copy(E(0, (Math.random() - .5) * .9, 0)).multiply(UP[i ? b : a]);
+        d.p1.set(d.side * (.78 + Math.random() * .12), .5, (Math.random() - .5) * .5);
+        d.axis.set(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize(); d.turns = 4 + Math.random() * 3;
+      });
+    },
+    win() { mode = "won"; tw = performance.now(); },
+    out() { mode = "out"; }
+  };
+  btn.classList.add("three");
+
+  (function frame(now) {
+    if (!intro.isConnected) { renderer.dispose(); pm.dispose(); delete window.__dice3d; return; }
+    const t = now / 1000; hover += (hoverT - hover) * .08;
+    let shake = 0, fov = camera.aspect < .8 ? 44 : 32;
+    if (mode === "idle") {
+      dice.forEach(d => {
+        d.m.position.set(d.side * 1.05, 1.3 + Math.sin(t * 1.6 + d.ph) * .13 + hover * .35, 0);
+        dq.setFromEuler(new THREE.Euler(.007 + hover * .05, .011 + hover * .07, .004)); d.m.quaternion.multiply(dq);
+      });
+    } else if (mode === "roll") {
+      const u = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - u, 3);
+      dice.forEach(d => {
+        d.m.position.lerpVectors(d.p0, d.p1, e); d.m.position.y = d.p1.y + (d.p0.y - d.p1.y) * Math.max(0, 1 - u * 2) + arc(u);
+        spinQ.setFromAxisAngle(d.axis, (1 - e) * d.turns * 6.283); tmpQ.copy(d.q1).multiply(spinQ);
+        d.m.quaternion.slerpQuaternions(d.q0, tmpQ, Math.min(1, u / .18));
+      });
+      if (u > .5) shake = Math.exp(-(u - .5) * 9) * .16;
+      if (u > .78) shake += Math.exp(-(u - .78) * 14) * .07;
+      fov += Math.sin(Math.min(1, u * 2) * Math.PI) * 7;   // pull back as they fly
+    } else {
+      const w = (now - tw) / 1000, k = 1 - Math.exp(-w * 5);
+      dice.forEach(d => {
+        yawQ.setFromAxisAngle(Y, w * 1.1 * d.side); d.m.quaternion.copy(yawQ).multiply(d.q1);   // top face stays up while they turn
+        d.m.position.set(d.p1.x * (1 - k * .12), .5 + Math.abs(Math.sin(w * 7 + d.ph)) * .55 * Math.exp(-w * 1.6) + k * .12, d.p1.z);
+      });
+      glow.intensity = 34 * k * (0.75 + 0.25 * Math.sin(w * 16));
+      fov -= 9 * k; shake = Math.exp(-w * 6) * .22;
+      mats.forEach(m => m.envMapIntensity = 0.75 + k * .6);
+    }
+    camera.fov += (fov - camera.fov) * .14; camera.updateProjectionMatrix();
+    camera.position.set(camHome.x + px * 1.1 + (Math.random() - .5) * shake, camHome.y - py * .8 + (Math.random() - .5) * shake, camHome.z + (Math.random() - .5) * shake);
+    camera.lookAt(0, .95, 0);
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  })(performance.now());
+}
 </script>
 </body>
 </html>
