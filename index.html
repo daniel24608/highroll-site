@@ -158,7 +158,7 @@ h2 { font: 800 clamp(30px, 4.6vw, 54px)/1 var(--display); text-transform: upperc
 #intro .s { font: 400 13px/1.7 var(--mono); color: var(--muted); margin: 18px 0 0; min-height: 3.4em; }
 #intro .s b { color: var(--gold); font-weight: 500; }
 #dice { display: flex; gap: clamp(34px, 7vw, 70px); justify-content: center; margin: clamp(34px, 7vh, 70px) auto 0; padding: 30px; perspective: 900px; background: none; border: 0; cursor: pointer; }
-#dice:focus-visible { outline: 2px solid var(--gold); outline-offset: 6px; }
+#dice, #dice:focus, #dice:focus-visible { outline: none; box-shadow: none; -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent; }
 .die { --d: clamp(84px, 13vw, 128px); width: var(--d); height: var(--d); animation: bob 3.2s ease-in-out infinite; }
 .die:nth-child(2) { animation-delay: -1.6s; }
 #dice:hover .die { filter: drop-shadow(0 0 26px rgba(255,196,77,.55)); }
@@ -179,6 +179,8 @@ h2 { font: 800 clamp(30px, 4.6vw, 54px)/1 var(--display); text-transform: upperc
 #intro.rolling .t { animation: glitch .12s steps(2) infinite; }
 @keyframes wave { 50% { transform: translateY(-7px); } }
 @keyframes glitch { 0% { text-shadow: 3px 0 var(--ask), -3px 0 var(--bid); } 100% { text-shadow: -3px 0 var(--ask), 3px 0 var(--bid); } }
+.face.eight i.p, .face.one i.p { background: #15161a !important; }
+.die { animation: none !important; }
 .face.one i.p { background: radial-gradient(circle at 35% 30%, #ff8a82, #d4332b); transform: scale(1.35); }
 .f1 { transform: translateZ(calc(var(--d) / 2)); } .f6 { transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); }
 .f2 { transform: rotateY(90deg) translateZ(calc(var(--d) / 2)); } .f5 { transform: rotateY(-90deg) translateZ(calc(var(--d) / 2)); }
@@ -819,19 +821,19 @@ function init() {
   const canvas = document.createElement("canvas"); canvas.className = "d3"; canvas.setAttribute("aria-hidden", "true"); btn.appendChild(canvas);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.82;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.98;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 60), camHome = new THREE.Vector3(0, 9.4, 9.1);
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 60), camHome = new THREE.Vector3(0, 8.6, 5.6);
   function size() { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < 520 ? 44 : 32; camera.updateProjectionMatrix(); }
   size(); addEventListener("resize", size);
 
   const key = new THREE.DirectionalLight(0xfff4e0, 1.5); key.position.set(3.5, 9, 4.5); key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 7; key.shadow.bias = -0.0004;
   Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 30 }); scene.add(key);
-  const rim = new THREE.DirectionalLight(0x35d99a, 0.9); rim.position.set(-6, 3, -4); scene.add(rim);
-  const rim2 = new THREE.DirectionalLight(0xff5a52, 0.7); rim2.position.set(6, 2, -5); scene.add(rim2);
+  const rim = new THREE.DirectionalLight(0x35d99a, 0.2); rim.position.set(-6, 3, -4); scene.add(rim);
+  const rim2 = new THREE.DirectionalLight(0xff5a52, 0.15); rim2.position.set(6, 2, -5); scene.add(rim2);
   const glow = new THREE.PointLight(0xffc44d, 0, 14, 1.6); glow.position.set(0, 1.6, 0.6); scene.add(glow);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.55 }));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
@@ -846,32 +848,26 @@ function init() {
   function face(n) {
     const S = 512, c = document.createElement("canvas"), b = document.createElement("canvas"); c.width = c.height = b.width = b.height = S;
     const g = c.getContext("2d"), h = b.getContext("2d");
-    const base = g.createRadialGradient(S * .36, S * .3, 30, S / 2, S / 2, S * .85); base.addColorStop(0, "#f4efe1"); base.addColorStop(1, "#ddd4bd");
+    const base = g.createRadialGradient(S * .36, S * .3, 30, S / 2, S / 2, S * .85); base.addColorStop(0, "#f8f7f3"); base.addColorStop(1, "#eeece6");
     g.fillStyle = base; g.fillRect(0, 0, S, S);
-    for (let i = 0; i < 7000; i++) { g.fillStyle = Math.random() < .5 ? "rgba(255,255,255,.05)" : "rgba(120,105,80,.045)"; g.fillRect(Math.random() * S, Math.random() * S, 1.6, 1.6); }
     h.fillStyle = "#fff"; h.fillRect(0, 0, S, S);
-    const r = (n === 1 ? .15 : n === 8 ? .074 : .088) * S;
+    const r = (n === 1 ? .115 : n === 8 ? .07 : .082) * S;
     LAY[n].forEach(([u, v]) => {
-      const x = u * S, y = v * S, pg = g.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r);
-      if (n === 1) { pg.addColorStop(0, "#7d0a12"); pg.addColorStop(1, "#d81e2c"); }
-      else if (n === 8) { pg.addColorStop(0, "#8a6410"); pg.addColorStop(1, "#f0c552"); }
-      else { pg.addColorStop(0, "#020203"); pg.addColorStop(1, "#26262b"); }
-      g.fillStyle = pg; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
-      g.strokeStyle = "rgba(255,255,255,.5)"; g.lineWidth = r * .09; g.beginPath(); g.arc(x, y, r * .93, .35, 1.35); g.stroke();
-      g.strokeStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.arc(x, y, r * .97, 3.5, 4.6); g.stroke();
+      const x = u * S, y = v * S;
+      g.fillStyle = "#15161a"; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();   // one flat colour for every pip
       const bg = h.createRadialGradient(x, y, r * .55, x, y, r * 1.12); bg.addColorStop(0, "#000"); bg.addColorStop(1, "#fff");
       h.fillStyle = bg; h.beginPath(); h.arc(x, y, r * 1.12, 0, 6.283); h.fill();
     });
     const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
-    return new THREE.MeshPhysicalMaterial({ map, bumpMap: new THREE.CanvasTexture(b), bumpScale: 4, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 0.75, ior: 1.5 });
+    return new THREE.MeshPhysicalMaterial({ map, bumpMap: new THREE.CanvasTexture(b), bumpScale: 1.6, roughness: 0.42, clearcoat: 0.45, clearcoatRoughness: 0.38, envMapIntensity: 0.6, ior: 1.45 });
   }
   const mats = [3, 8, 1, 6, 2, 5].map(face);   // +x, -x, +y, -y, +z, -z: opposite faces still pair up as on a real die
-  const geo = new RoundedBoxGeometry(1, 1, 1, 8, 0.13);
+  const geo = new RoundedBoxGeometry(1, 1, 1, 10, 0.16);
   { const per = geo.attributes.position.count / 6; geo.clearGroups(); for (let i = 0; i < 6; i++) geo.addGroup(i * per, per, i); }   // one material per side
   const E = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z));
   const UP = { 1: E(0, 0, 0), 6: E(Math.PI, 0, 0), 2: E(-Math.PI / 2, 0, 0), 5: E(Math.PI / 2, 0, 0), 3: E(0, 0, Math.PI / 2) };   // rotation that puts each value on top
   const dice = [-1, 1].map((side, i) => {
-    const m = new THREE.Mesh(geo, mats); m.castShadow = true; m.position.set(side * 1.05, 1.3, 0); m.quaternion.copy(E(.5 + i, .6 - i * 1.3, .2)); scene.add(m);
+    const m = new THREE.Mesh(geo, mats); m.castShadow = true; m.position.set(side * .86, .5, i ? -.12 : .1); m.quaternion.copy(E(0, i ? -.42 : .3, 0)).multiply(UP[i ? 5 : 6]); /* lying flat on the table */ scene.add(m);
     return { m, side, ph: i * 2.1, q0: new THREE.Quaternion(), q1: new THREE.Quaternion(), p0: new THREE.Vector3(), p1: new THREE.Vector3(), axis: new THREE.Vector3(), turns: 4 };
   });
 
@@ -906,8 +902,7 @@ function init() {
     let shake = 0, fov = camera.aspect < .8 ? 44 : 32;
     if (mode === "idle") {
       dice.forEach(d => {
-        d.m.position.set(d.side * 1.05, 1.3 + Math.sin(t * 1.6 + d.ph) * .13 + hover * .35, 0);
-        dq.setFromEuler(new THREE.Euler(.007 + hover * .05, .011 + hover * .07, .004)); d.m.quaternion.multiply(dq);
+        d.m.position.y = .5 + hover * .14 * (1 + Math.sin(t * 5 + d.ph) * .25);   // at rest; a small lift when you reach for them
       });
     } else if (mode === "roll") {
       const u = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - u, 3);
@@ -926,12 +921,12 @@ function init() {
         d.m.position.set(d.p1.x * (1 - k * .12), .5 + Math.abs(Math.sin(w * 7 + d.ph)) * .55 * Math.exp(-w * 1.6) + k * .12, d.p1.z);
       });
       glow.intensity = 34 * k * (0.75 + 0.25 * Math.sin(w * 16));
-      fov -= 9 * k; shake = Math.exp(-w * 6) * .22;
-      mats.forEach(m => m.envMapIntensity = 0.75 + k * .6);
+      fov -= 3.5 * k; shake = Math.exp(-w * 6) * .22;
+      mats.forEach(m => m.envMapIntensity = 0.6 + k * .35);
     }
     camera.fov += (fov - camera.fov) * .14; camera.updateProjectionMatrix();
-    camera.position.set(camHome.x + px * 1.1 + (Math.random() - .5) * shake, camHome.y - py * .8 + (Math.random() - .5) * shake, camHome.z + (Math.random() - .5) * shake);
-    camera.lookAt(0, .95, 0);
+    camera.position.set(camHome.x + px * .5 + (Math.random() - .5) * shake, camHome.y - py * .3 + (Math.random() - .5) * shake, camHome.z + (Math.random() - .5) * shake);
+    camera.lookAt(0, .5, 0);
     renderer.render(scene, camera);
     requestAnimationFrame(frame);
   })(performance.now());
