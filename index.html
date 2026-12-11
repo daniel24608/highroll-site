@@ -146,16 +146,16 @@ h2 { font: 800 clamp(30px, 4.6vw, 54px)/1 var(--display); text-transform: upperc
 #intro.shake .in { animation: shake .5s cubic-bezier(.3,.7,.3,1); }
 @keyframes shake { 0% { transform: translate(0,14px) scale(1.03);} 20% { transform: translate(-9px,-7px);} 40% { transform: translate(8px,5px);} 60% { transform: translate(-5px,3px);} 80% { transform: translate(3px,-2px);} 100% { transform: none; } }
 #intro.won .t { animation: pop .9s cubic-bezier(.2,1.5,.4,1); }
-@keyframes pop { 0% { letter-spacing: .5em; filter: blur(14px); opacity: 0; } 60% { filter: blur(0); opacity: 1; } 100% { letter-spacing: 0; } }
+@keyframes pop { 0% { filter: blur(10px); opacity: 0; } 100% { filter: blur(0); opacity: 1; } }
 #intro.won .die { filter: drop-shadow(0 0 34px rgba(255,196,77,.9)); }
 #intro .flash { position: absolute; inset: 0; background: var(--gold); opacity: 0; pointer-events: none; z-index: 2; }
-#intro.won .flash { animation: flash .7s ease-out; }
-@keyframes flash { 0% { opacity: .75; } 100% { opacity: 0; } }
+#intro.won .flash { animation: flash 1.4s ease-out; }
+@keyframes flash { 0% { opacity: .14; } 100% { opacity: 0; } }
 #intro .in { transition: opacity .45s, transform .6s; padding: 20px; }
 #intro.open .in { opacity: 0; transform: scale(1.25); }
 #intro .k { font: 500 12px/1.5 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0; }
-#intro .t { font: 900 clamp(46px, 9vw, 110px)/.9 var(--display); text-transform: uppercase; margin: 14px 0 0; min-height: .9em; font-variant-numeric: tabular-nums; transition: color .3s, transform .5s cubic-bezier(.2,1.6,.4,1); }
-#intro.won .t { color: var(--gold); transform: scale(1.9); margin: 34px 0 30px; text-shadow: 0 0 60px rgba(255,196,77,.55); }
+#intro .t { transition: color .4s, transform .9s cubic-bezier(.16,1,.3,1) !important; font: 900 clamp(46px, 9vw, 110px)/.9 var(--display); text-transform: uppercase; margin: 14px 0 0; min-height: .9em; font-variant-numeric: tabular-nums; transition: color .3s, transform .5s cubic-bezier(.2,1.6,.4,1); }
+#intro.won .t { color: var(--gold); transform: scale(1.45); margin: 22px 0 18px; text-shadow: 0 0 70px rgba(255,196,77,.45); }
 #intro .s { font: 400 13px/1.7 var(--mono); color: var(--muted); margin: 18px 0 0; min-height: 3.4em; }
 #intro .s b { color: var(--gold); font-weight: 500; }
 #dice { display: flex; gap: clamp(34px, 7vw, 70px); justify-content: center; margin: clamp(34px, 7vh, 70px) auto 0; padding: 30px; perspective: 900px; background: none; border: 0; cursor: pointer; }
@@ -177,8 +177,8 @@ h2 { font: 800 clamp(30px, 4.6vw, 54px)/1 var(--display); text-transform: upperc
 .die { visibility: hidden; }
 #dice.fallback .die { visibility: visible; }
 #intro.open #dice canvas.d3 { opacity: 0; transform: translate(-50%, -52%) scale(2.2); }
-#intro .t span { display: inline-block; animation: wave 2.4s ease-in-out infinite; }
-#intro.rolling .t { animation: glitch .12s steps(2) infinite; }
+#intro .t span { display: inline-block; }
+#intro.rolling:not(.won) .t { color: var(--muted); }
 @keyframes wave { 50% { transform: translateY(-7px); } }
 @keyframes glitch { 0% { text-shadow: 3px 0 var(--ask), -3px 0 var(--bid); } 100% { text-shadow: -3px 0 var(--ask), 3px 0 var(--bid); } }
 .face.eight i.p, .face.one i.p { background: #15161a !important; }
@@ -195,6 +195,7 @@ h2 { font: 800 clamp(30px, 4.6vw, 54px)/1 var(--display); text-transform: upperc
 #skip { position: absolute; right: 22px; bottom: 20px; background: none; border: 0; color: var(--muted); font: 400 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; padding: 10px; }
 #skip:hover { color: var(--ink); }
 html.locked, html.locked body { overflow: hidden; }
+#field { transition: opacity .8s; } html.locked #field { opacity: 0; }
 
 /* ---------- interaction layers ---------- */
 #field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 20; pointer-events: none; mix-blend-mode: screen; }
@@ -627,8 +628,8 @@ html.locked, html.locked body { overflow: hidden; }
     function spark(x, y, vx, vy, life, sz, c) { parts.push({ x: x, y: y, vx: vx, vy: vy, l: life, m: life, s: sz, c: c, r: Math.random() * 6.28, vr: (Math.random() - .5) * .5 }); }
     function burst() {
       var cx = FW2 / 2, cy = FH2 / 2;
-      for (var i = 0; i < 340; i++) { var a = Math.random() * 6.283, v = 4 + Math.random() * 22; spark(cx, cy, Math.cos(a) * v, Math.sin(a) * v - 4, 60 + Math.random() * 70, 3 + Math.random() * 9, COL[i % COL.length]); }
-      for (i = 0; i < 4; i++) rings.push({ r: 20, v: 16 + i * 9, a: 1 });
+      for (var i = 0; i < 90; i++) { var a = Math.random() * 6.283, v = .6 + Math.random() * 3.4; spark(cx, cy, Math.cos(a) * v, Math.sin(a) * v - .6, 110 + Math.random() * 110, 1.5 + Math.random() * 2.5, COL[i % 3]); }
+      rings.push({ r: 30, v: 7, a: .55 });
     }
     (function fxloop() {
       if (!intro.isConnected) return;
@@ -636,7 +637,7 @@ html.locked, html.locked body { overflow: hidden; }
       var cx = FW2 / 2, cy = FH2 / 2, R = Math.hypot(FW2, FH2);
       boost += ((mode === 1 ? 1 : mode === 2 ? .45 : 0) - boost) * .06; ang += .0016 + boost * .05;
       // light rays
-      for (var i = 0; i < 28; i++) {
+      for (var i = 0; i < 0; i++) {
         var a = ang + i * 6.283 / 28, w = .035 + .02 * Math.sin(ang * 6 + i);
         g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, R, a - w, a + w); g.closePath();
         g.fillStyle = "rgba(" + (i % 7 === 0 ? "53,217,154" : i % 5 === 0 ? "255,90,82" : "255,196,77") + "," + (.022 + boost * .075) + ")"; g.fill();
@@ -644,19 +645,19 @@ html.locked, html.locked body { overflow: hidden; }
       var halo = g.createRadialGradient(cx, cy, 0, cx, cy, Math.min(FW2, FH2) * (.42 + boost * .25));
       halo.addColorStop(0, "rgba(255,196,77," + (.13 + boost * .22) + ")"); halo.addColorStop(1, "rgba(255,196,77,0)"); g.fillStyle = halo; g.fillRect(0, 0, FW2, FH2);
       // ambient sparks rise; during the throw they streak outward from the centre
-      if (mode === 0 && Math.random() < .5) spark(Math.random() * FW2, FH2 + 10, (Math.random() - .5) * .6, -1 - Math.random() * 2.2, 220, 1.5 + Math.random() * 2.5, COL[Math.floor(Math.random() * 3)]);
-      if (mode === 1) for (i = 0; i < 7; i++) { a = Math.random() * 6.283; var v = 14 + Math.random() * 22; spark(cx + Math.cos(a) * 60, cy + Math.sin(a) * 60, Math.cos(a) * v, Math.sin(a) * v, 34, 2, COL[i % 3]); }
+      if (mode !== 1 && Math.random() < .1) spark(Math.random() * FW2, FH2 + 10, (Math.random() - .5) * .6, -1 - Math.random() * 2.2, 220, 1.5 + Math.random() * 2.5, COL[Math.floor(Math.random() * 3)]);
+      if (mode === 1) for (i = 0; i < 0; i++) { a = Math.random() * 6.283; var v = 14 + Math.random() * 22; spark(cx + Math.cos(a) * 60, cy + Math.sin(a) * 60, Math.cos(a) * v, Math.sin(a) * v, 34, 2, COL[i % 3]); }
       if (fountain > 0) { fountain--; for (i = 0; i < 10; i++) { var sd = i % 2 ? 1 : -1; spark(sd < 0 ? 0 : FW2, FH2, -sd * (5 + Math.random() * 12), -14 - Math.random() * 16, 90 + Math.random() * 50, 3 + Math.random() * 8, COL[i % COL.length]); } }
       for (i = parts.length - 1; i >= 0; i--) {
         var p = parts[i]; p.l--; if (p.l <= 0) { parts.splice(i, 1); continue; }
         p.x += p.vx; p.y += p.vy; p.r += p.vr;
-        if (mode === 2) { p.vy += .32; p.vx *= .985; p.vy *= .985; }
+        if (mode === 2) { p.vy += .012; p.vx *= .985; p.vy *= .985; }
         var al = Math.min(1, p.l / p.m * 1.6);
         if (mode === 1 || p.m === 34) { g.strokeStyle = "rgba(" + p.c + "," + al * .8 + ")"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * 2.4, p.y - p.vy * 2.4); g.stroke(); }
         else { g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = "rgba(" + p.c + "," + al + ")"; g.fillRect(-p.s / 2, -p.s / 4 * Math.abs(Math.cos(p.r * 2)) - .5, p.s, p.s / 2 * Math.abs(Math.cos(p.r * 2)) + 1); g.restore(); }
       }
-      for (i = rings.length - 1; i >= 0; i--) { var q = rings[i]; q.r += q.v; q.a *= .955; if (q.a < .02) { rings.splice(i, 1); continue; }
-        g.strokeStyle = "rgba(255,196,77," + q.a + ")"; g.lineWidth = 2 + q.a * 10; g.beginPath(); g.arc(cx, cy, q.r, 0, 6.283); g.stroke(); }
+      for (i = rings.length - 1; i >= 0; i--) { var q = rings[i]; q.r += q.v; q.a *= .975; if (q.a < .02) { rings.splice(i, 1); continue; }
+        g.strokeStyle = "rgba(255,196,77," + q.a + ")"; g.lineWidth = 1.25; g.beginPath(); g.arc(cx, cy, q.r, 0, 6.283); g.stroke(); }
       requestAnimationFrame(fxloop);
     })();
     var T = document.getElementById("introT"), S = document.getElementById("introS"), dice = document.getElementById("dice"), done = false, rolled = false;
@@ -669,23 +670,20 @@ html.locked, html.locked body { overflow: hidden; }
     }
     dice.addEventListener("click", function () {
       if (rolled) return; rolled = true; dice.blur();
-      var ROLL = window.__dice3d ? 3400 : 1700;
+      var ROLL = window.__dice3d ? 2700 : 1700;
       var wins = [[1, 6], [6, 1], [2, 5], [5, 2], [5, 6], [6, 5]], w = wins[Math.floor(Math.random() * wins.length)], sum = w[0] + w[1];
       intro.classList.add("rolling"); S.textContent = "…"; mode = 1;
-      setTimeout(function () { intro.classList.add("shake"); boost = 2.2;
-        try { window.dispatchEvent(new PointerEvent("pointerdown", { clientX: innerWidth / 2, clientY: innerHeight * .55 })); window.dispatchEvent(new PointerEvent("pointerup")); } catch (e) {}
-        for (var q = 0; q < 3; q++) rings.push({ r: 30, v: 22 + q * 10, a: .9 });
-      }, ROLL * .62);
+      
       [["c1", w[0], 3, 2], ["c2", w[1], 2, 4]].forEach(function (a) {
         var r = SHOW[a[1]]; document.getElementById(a[0]).style.transform = "rotateX(" + (r[0] + 360 * a[2]) + "deg) rotateY(" + (r[1] + 360 * a[3]) + "deg)";
       });
-      var NUMS = [2, 3, 5, 6, 7, 8, 9, 10, 11, 12], spin = setInterval(function () { T.textContent = String(NUMS[Math.floor(Math.random() * NUMS.length)]); }, 60);
+      T.textContent = "\u00a0"; var spin = 0;
       if (window.__dice3d) window.__dice3d.roll(w[0], w[1]);
       setTimeout(function () {
-        clearInterval(spin); T.textContent = String(sum); intro.classList.remove("shake"); void intro.offsetWidth; intro.classList.add("won", "shake"); mode = 2; burst(); fountain = 70; if (window.__dice3d) window.__dice3d.win();
+        clearInterval(spin); T.textContent = String(sum); intro.classList.add("won"); mode = 2; burst(); if (window.__dice3d) window.__dice3d.win();
         S.innerHTML = "<b>" + w[0] + " + " + w[1] + ". A natural: instant win.</b><br>The dice are loaded. The numbers on the next page are not.";
         try { window.dispatchEvent(new PointerEvent("pointerdown", { clientX: innerWidth / 2, clientY: innerHeight / 2 })); window.dispatchEvent(new PointerEvent("pointerup")); } catch (e) {}
-        setTimeout(enter, 1900);
+        setTimeout(enter, 2100);
       }, ROLL + 50);
     });
     document.getElementById("skip").addEventListener("click", enter);
@@ -885,18 +883,18 @@ function init() {
   const hist = dice.map(() => []);
   const NS = 420, sp = new Float32Array(NS * 3), sv = new Float32Array(NS * 3), sGeo = new THREE.BufferGeometry(); sGeo.setAttribute("position", new THREE.BufferAttribute(sp, 3));
   const sparks = new THREE.Points(sGeo, new THREE.PointsMaterial({ color: 0xffd98a, size: .075, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); scene.add(sparks);
-  const shock = [0, 1, 2].map(i => { const r = new THREE.Mesh(new THREE.RingGeometry(.86, 1, 96), new THREE.MeshBasicMaterial({ color: i === 1 ? 0x35d99a : 0xffc44d, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const shock = [0, 1, 2].map(i => { const r = new THREE.Mesh(new THREE.RingGeometry(.975, 1, 128), new THREE.MeshBasicMaterial({ color: i === 1 ? 0x35d99a : 0xffc44d, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
     r.rotation.x = -Math.PI / 2; r.position.y = .02 + i * .004; scene.add(r); return r; });
   function impact(power) {
-    for (let i = 0; i < NS; i++) { const a = Math.random() * 6.283, v = (1.5 + Math.random() * 7) * power, d = dice[i % 2].m.position;
-      sp[i * 3] = d.x; sp[i * 3 + 1] = .08; sp[i * 3 + 2] = d.z; sv[i * 3] = Math.cos(a) * v; sv[i * 3 + 1] = (1 + Math.random() * 7) * power; sv[i * 3 + 2] = Math.sin(a) * v; }
-    sparks.material.opacity = 1; shock.forEach((r, i) => { r.userData.t = -i * .09; r.material.opacity = .9; }); flash = 1;
+    for (let i = 0; i < NS; i++) { const a = Math.random() * 6.283, v = (.6 + Math.random() * 2.6) * power, d = dice[i % 2].m.position;
+      sp[i * 3] = d.x; sp[i * 3 + 1] = .08; sp[i * 3 + 2] = d.z; sv[i * 3] = Math.cos(a) * v; sv[i * 3 + 1] = (.4 + Math.random() * 2.4) * power; sv[i * 3 + 2] = Math.sin(a) * v; }
+    sparks.material.opacity = .55 * power; shock[0].userData.t = 0; shock[0].material.opacity = .45; flash = .12 * power;
   }
 
   let mode = "idle", t0 = 0, tw = 0, hover = 0, hoverT = 0, px = 0, py = 0, flash = 0, hit = 0, last = performance.now();
   btn.addEventListener("pointerenter", () => hoverT = 1); btn.addEventListener("pointerleave", () => hoverT = 0);
   addEventListener("pointermove", e => { px = e.clientX / innerWidth - .5; py = e.clientY / innerHeight - .5; }, { passive: true });
-  const D = 3400, LAND = .62, tmpQ = new THREE.Quaternion(), spinQ = new THREE.Quaternion(), yawQ = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), helix = new THREE.Vector3();
+  const D = 2700, LAND = .66, tmpQ = new THREE.Quaternion(), spinQ = new THREE.Quaternion(), yawQ = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), helix = new THREE.Vector3();
   const smooth = x => x * x * (3 - 2 * x);
   window.__dice3d = {
     roll(a, b) {
@@ -905,10 +903,10 @@ function init() {
         d.q0.copy(d.m.quaternion); d.p0.copy(d.m.position);
         d.q1.copy(E(0, (Math.random() - .5) * .9, 0)).multiply(UP[i ? b : a]);
         d.p1.set(d.side * (.8 + Math.random() * .1), .5, (Math.random() - .5) * .4);
-        d.axis.set(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize(); d.turns = 9 + Math.random() * 4;
+        d.axis.set(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize(); d.turns = 2.5 + Math.random() * 1.2;
       });
     },
-    win() { mode = "won"; tw = performance.now(); impact(.7); },
+    win() { mode = "won"; tw = performance.now(); },
     out() { mode = "out"; }
   };
   btn.classList.add("three");
@@ -923,37 +921,37 @@ function init() {
       const u = Math.min(1, (now - t0) / D);
       if (u < .12) {                                            // 1. charge: they rattle on the table and heat up
         const c = u / .12;
-        dice.forEach(d => { d.m.position.set(d.p0.x * (1 - c * .25) + (Math.random() - .5) * .07 * c, .5 + Math.random() * .05 * c, d.p0.z + (Math.random() - .5) * .07 * c); d.m.scale.setScalar(1 - c * .08); });
-        glow.intensity = 26 * c; fov -= 4 * c; shake = .05 * c;
+        dice.forEach(d => { d.m.position.set(d.p0.x, .5, d.p0.z); d.m.scale.setScalar(1 - smooth(c) * .05); });   // a breath before the throw
+        fov -= 1.5 * smooth(c);
       } else if (u < LAND) {                                    // 2. launch: a double helix up through slow motion at the top
         const f = (u - .12) / (LAND - .12), x = 2 * f - 1, pr = .5 + .5 * Math.sign(x) * Math.pow(Math.abs(x), 1.9);   // time stretches near the peak
-        const th = pr * Math.PI * 4, rad = .8 - .32 * Math.sin(pr * Math.PI), back = smooth(Math.max(0, (pr - .78) / .22));
+        const th = 0, rad = .84 - .1 * Math.sin(pr * Math.PI), back = smooth(Math.max(0, (pr - .78) / .22));
         dice.forEach(d => {
-          helix.set(d.side * rad * Math.cos(th), .5 + 4 * 3.5 * pr * (1 - pr), d.side * rad * Math.sin(th));
-          d.m.position.lerpVectors(helix, d.p1, back); d.m.position.y = helix.y; d.m.scale.setScalar(.92 + .08 * pr);
+          helix.set(d.side * rad * Math.cos(th), .5 + 4 * 2.9 * pr * (1 - pr), d.p0.z);
+          d.m.position.lerpVectors(helix, d.p1, back); d.m.position.y = helix.y; d.m.scale.setScalar(.95 + .05 * pr);
           spinQ.setFromAxisAngle(d.axis, Math.pow(1 - pr * .8, 1.4) * d.turns * 6.283); tmpQ.copy(d.q1).multiply(spinQ);
           d.m.quaternion.slerpQuaternions(d.q0, tmpQ, Math.min(1, f / .1));
         });
-        orbit = smooth(pr) * Math.PI * 2; lift = Math.sin(pr * Math.PI) * 1.6; trail = Math.sin(Math.min(1, f * 1.15) * Math.PI);
-        fov += 9 * Math.sin(pr * Math.PI) - 7 * Math.exp(-Math.pow((f - .5) * 7, 2));   // wide as they fly, then punch in for the slow motion
-        glow.intensity = 14;
+        lift = Math.sin(pr * Math.PI) * 1.1;
+        fov += 3 * Math.sin(pr * Math.PI) - 3 * Math.exp(-Math.pow((f - .5) * 5, 2));   // ease in for the hang at the top
+        glow.intensity = 10 * Math.sin(pr * Math.PI);
       } else {                                                  // 3. slam, two bounces, settle
-        if (!hit) { hit = 1; impact(1); }
-        const g = (u - LAND) / (1 - LAND), h = g < .5 ? 4 * .95 * (g / .5) * (1 - g / .5) : g < .82 ? 4 * .26 * ((g - .5) / .32) * (1 - (g - .5) / .32) : 0, e = 1 - Math.pow(1 - g, 3);
+        if (!hit) { hit = 1; impact(.6); }
+        const g = (u - LAND) / (1 - LAND), h = g < .55 ? 4 * .42 * (g / .55) * (1 - g / .55) : g < .85 ? 4 * .08 * ((g - .55) / .3) * (1 - (g - .55) / .3) : 0, e = 1 - Math.pow(1 - g, 3);
         dice.forEach(d => {
-          d.m.position.set(d.p1.x, .5 + h, d.p1.z); d.m.scale.setScalar(1 + (g < .08 ? -.1 * (1 - g / .08) : 0));
+          d.m.position.set(d.p1.x, .5 + h, d.p1.z); d.m.scale.setScalar(1);
           spinQ.setFromAxisAngle(d.axis, Math.pow(.2, 1.4) * (1 - e) * d.turns * 6.283); d.m.quaternion.copy(d.q1).multiply(spinQ);
         });
-        shake = Math.exp(-g * 7) * .3 + (g > .5 ? Math.exp(-(g - .5) * 12) * .1 : 0); fov += 6 * Math.exp(-g * 6);
+        shake = Math.exp(-g * 9) * .05; fov += 1.5 * Math.exp(-g * 6);
       }
     } else {
       const w = (now - tw) / 1000, k = 1 - Math.exp(-w * 5);
       dice.forEach(d => {
-        yawQ.setFromAxisAngle(Y, w * 1.1 * d.side); d.m.quaternion.copy(yawQ).multiply(d.q1); d.m.scale.setScalar(1);   // top face stays up while they turn
-        d.m.position.set(d.p1.x * (1 - k * .12), .5 + Math.abs(Math.sin(w * 7 + d.ph)) * .55 * Math.exp(-w * 1.6) + k * .12, d.p1.z);
+        yawQ.setFromAxisAngle(Y, (1 - Math.exp(-w * .8)) * .5 * d.side); d.m.quaternion.copy(yawQ).multiply(d.q1); d.m.scale.setScalar(1);   // top face stays up while they turn
+        d.m.position.set(d.p1.x, .5, d.p1.z);
       });
-      glow.intensity = 34 * k * (0.75 + 0.25 * Math.sin(w * 16));
-      fov -= 3.5 * k; shake = Math.exp(-w * 6) * .22; lift = k * 2.8; look = -k * .25;   // rise to show the winning faces on top
+      glow.intensity = 20 * k * (0.9 + 0.1 * Math.sin(w * 2.2));
+      fov -= 2.5 * k; lift = k * 2.8; look = -k * .25;   // rise to show the winning faces on top
       mats.forEach(m => m.envMapIntensity = 0.6 + k * .35);
     }
     // ghost trails follow each die through the air
@@ -966,9 +964,9 @@ function init() {
       for (let i = 0; i < NS; i++) { sv[i * 3 + 1] -= 16 * dt; sp[i * 3] += sv[i * 3] * dt; sp[i * 3 + 1] = Math.max(.03, sp[i * 3 + 1] + sv[i * 3 + 1] * dt); sp[i * 3 + 2] += sv[i * 3 + 2] * dt; }
       sGeo.attributes.position.needsUpdate = true; sparks.material.opacity *= .965;
     }
-    shock.forEach(r => { if (r.material.opacity > .01) { r.userData.t += dt; const q = Math.max(0, r.userData.t); r.scale.setScalar(.4 + q * 13); if (q > 0) r.material.opacity *= .93; r.visible = q > 0; } else r.visible = false; });
-    if (flash > .01) { glow.intensity += 220 * flash; flash *= .8; }
-    camera.fov += (fov - camera.fov) * .2; camera.updateProjectionMatrix();
+    shock.forEach(r => { if (r.material.opacity > .01) { r.userData.t += dt; const q = Math.max(0, r.userData.t); r.scale.setScalar(.6 + q * 5); if (q > 0) r.material.opacity *= .95; r.visible = q > 0; } else r.visible = false; });
+    if (flash > .01) { glow.intensity += 120 * flash; flash *= .88; }
+    camera.fov += (fov - camera.fov) * .08; camera.updateProjectionMatrix();
     const cx = Math.sin(orbit) * camHome.z, cz = Math.cos(orbit) * camHome.z;
     camera.position.set(cx + px * .6 + (Math.random() - .5) * shake, camHome.y + lift - py * .4 + (Math.random() - .5) * shake, cz + (Math.random() - .5) * shake);
     camera.lookAt(0, .55 + (look === null ? lift * .55 : look), 0);
