@@ -12,7 +12,7 @@
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/" } }</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js" crossorigin>
 <link rel="preload" href="assets/beagle/beagle.glb" as="fetch" crossorigin>
-<script type="module" src="assets/beagle/stage.js?v=2"></script>   <!-- raise v whenever stage.js changes, so a cached copy never meets a newer page -->
+<script type="module" src="assets/beagle/stage.js?v=3"></script>   <!-- raise v whenever stage.js changes, so a cached copy never meets a newer page -->
 <style>
 /* Layout idea: a trading terminal at night. The hero is a dark stage with a dot-matrix beagle (assets/beagle/stage.js);
    below it every entry is a row on the tape: ticker, the measured number set huge, then the story. One theme, by choice. */
@@ -145,27 +145,50 @@ h2 { font: 800 clamp(30px, 4.6vw, 54px)/1 var(--display); text-transform: upperc
 .credits a { color: inherit; text-decoration-color: rgba(138,151,156,.45); transition: color .25s; }
 .credits a:hover, .credits a:focus-visible { color: var(--ink); text-decoration-color: currentColor; }
 
-/* ---------- daylight: everything under the hero sits on a looping sky and ends on a grassy hill ---------- */
-.sky { --ink: #12212a; --copy: #1c303a; --muted: #2b4550; --rule: rgba(18,33,42,.24); --bid: #07543a; --ask: #a01c16; --hot: #8a3a00;
-  position: relative; isolation: isolate; color: var(--ink); background: #a5d1db; background-image: linear-gradient(180deg, #0c1216, #24485a 90px, rgba(98,152,173,.75) 180px, rgba(165,209,219,0) 290px), url("assets/sky/sky_tile.webp");
-  background-size: 100% 290px, 100% auto; background-repeat: no-repeat, repeat-y; background-position: 0 0; }   /* #a5d1db is the top edge of grass_footer.webp */
+/* ---------- sky: everything under the hero sits on a looping sky and ends on a grassy hill, by day or by night ----------
+   <html data-theme="light|dark"> is set by the script beside the switch. .day and .night mark which pictures are wanted, so only the theme in use is downloaded. */
+@property --ink { syntax: "<color>"; inherits: true; initial-value: #eef1ea; }   /* typed, so text colors fade along with the sky */
+@property --copy { syntax: "<color>"; inherits: true; initial-value: #cfd6d2; }
+@property --muted { syntax: "<color>"; inherits: true; initial-value: #8a979c; }
+@property --wash { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --scrim { syntax: "<color>"; inherits: true; initial-value: transparent; }
+.sky { --ink: #12212a; --copy: #1c303a; --muted: #2b4550; --rule: rgba(18,33,42,.24); --bid: #07543a; --ask: #a01c16; --hot: #8a3a00; --on-bid: #fff; --wash: rgba(165,209,219,.7); --edge: 14%;
+  position: relative; isolation: isolate; color: var(--ink); background: #a5d1db 0 0 / 100% auto repeat-y; transition: --ink .7s, --copy .7s, --muted .7s, --wash .7s; }   /* #a5d1db is the top edge of grass_footer.webp */
+[data-theme="dark"] .sky { --ink: #eef1ea; --copy: #d3dad6; --muted: #a9b5ba; --rule: rgba(220,230,235,.2); --bid: #35d99a; --ask: #ff6b63; --hot: #ffc44d; --on-bid: #06090b; --wash: rgba(24,33,47,.86); --edge: max(0px, calc(50% - 585px)); --top: 60px; }
+.day .sky { background-image: url("assets/sky/sky_tile.webp"); }
+.sky::after { content: ""; position: absolute; inset: 0; z-index: -3; pointer-events: none; opacity: 0; transition: opacity .7s ease; background: #141b29 0 0 / 100% auto repeat-y; }   /* the night sky, faded in over the day; #141b29 is the top edge of night_grass_footer.webp */
+.night .sky::after { background-image: url("assets/sky/night_sky_tile.webp"); }
+[data-theme="dark"] .sky::after { opacity: 1; }
+.sky::before { content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none; background: linear-gradient(90deg, transparent, var(--wash) var(--edge), var(--wash) calc(100% - var(--edge)), transparent);
+  -webkit-mask-image: linear-gradient(180deg, transparent var(--top, 200px), #000 calc(var(--top, 200px) + 200px), #000 calc(100% - 260px), var(--foot, #000)); mask-image: linear-gradient(180deg, transparent var(--top, 200px), #000 calc(var(--top, 200px) + 200px), #000 calc(100% - 260px), var(--foot, #000)); }   /* quiets the clouds behind the words */
+.dusk { position: absolute; inset: 0 0 auto; height: 290px; z-index: -1; pointer-events: none; background: linear-gradient(180deg, #0c1216, #24485a 90px, rgba(98,152,173,.75) 180px, rgba(165,209,219,0)); transition: opacity .7s ease; }   /* from the dark hero into the sky */
+[data-theme="dark"] .dusk { opacity: 0; }
+/* by night the hero and the ticker share the sky's navy, so there is no edge to fade; stage.js paints the same color behind the model */
+.hero { --scrim: rgba(6,9,11,.7); transition: background-color .7s, --scrim .7s; } .tape { transition: background-color .7s; }
+.hero::after { background: linear-gradient(90deg, var(--scrim), transparent 62%); }
+[data-theme="dark"] .hero { --scrim: rgba(20,27,41,.6); --muted: #a9b5ba; --rule: rgba(220,230,235,.14); background-color: #1a2432; }
+[data-theme="dark"] .tape { --muted: #a9b5ba; --rule: rgba(220,230,235,.14); background-color: #1a2432; }
 .sky main { padding-top: clamp(130px, 12vw, 180px); }
-.sky::before { content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none; background: linear-gradient(90deg, rgba(165,209,219,0), rgba(165,209,219,.7) 14%, rgba(165,209,219,.7) 86%, rgba(165,209,219,0));
-  -webkit-mask-image: linear-gradient(180deg, transparent 200px, #000 420px, #000 calc(100% - 260px), var(--foot, #000)); mask-image: linear-gradient(180deg, transparent 200px, #000 420px, #000 calc(100% - 260px), var(--foot, #000)); }   /* quiets the clouds behind the words */
 .sky a:focus-visible { outline-color: var(--ink); }
-.sky .btn.live:hover { color: #fff; }
+.sky .btn.live:hover { color: var(--on-bid); }
 .sky .credits a { text-decoration-color: currentColor; }
 .sky .row.shot { --ink: #eef1ea; --copy: #cfd6d2; --muted: #b4bfc2; --rule: #1c272d; --bid: #35d99a; --ask: #ff5a52; --hot: #ffc44d; color: var(--ink); }   /* this entry keeps its dark screenshot */
 .end { position: relative; isolation: isolate; padding-bottom: calc(33vw + 24px); }   /* room for the whole hill under the words */
-.end::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; z-index: -1; aspect-ratio: 16 / 9; background: url("assets/sky/grass_footer.webp") bottom center / 100% auto no-repeat;
-  -webkit-mask-image: linear-gradient(180deg, transparent 20%, #000 40%); mask-image: linear-gradient(180deg, transparent 20%, #000 40%); }   /* its own sky fades into the tile; the hill starts at 42% */
+.end::before, .end::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; z-index: -1; pointer-events: none; aspect-ratio: 16 / 9; background: var(--shade, linear-gradient(transparent, transparent)), var(--hill, linear-gradient(transparent, transparent)) bottom center / 100% auto no-repeat; transition: opacity .7s ease;
+  -webkit-mask-image: linear-gradient(180deg, transparent var(--from), #000 40%); mask-image: linear-gradient(180deg, transparent var(--from), #000 40%); }   /* each picture's own sky fades into its tile; the hill starts at 42% */
+.end::before { --from: 20%; } .day .end::before { --hill: url("assets/sky/grass_footer.webp"); }
+.end::after { --from: 4%; opacity: 0; } .night .end::after { --hill: url("assets/sky/night_grass_footer.webp"); }
+[data-theme="dark"] .end::before { opacity: 0; } [data-theme="dark"] .end::after { opacity: 1; }
 @media (min-width: 1100px) {   /* wide enough for the small print to stand on the dark grass */
-  .sky::before { --foot: transparent; bottom: 70vw; }
-  .end { padding-bottom: 34px; }
-  .end::before { background-image: linear-gradient(0deg, rgba(10,38,20,.4), rgba(10,38,20,.34) 22%, rgba(10,38,20,0) 40%), url("assets/sky/grass_footer.webp"); }
+  [data-theme="light"] .sky::before { --foot: transparent; bottom: 70vw; }
+  .end { padding-bottom: 34px; --shade: linear-gradient(0deg, rgba(10,38,20,.4), rgba(10,38,20,.34) 22%, rgba(10,38,20,0) 40%); }
   .end .fine { margin-top: calc(31vw - 130px); }
   .end .fine, .end .credits { --ink: #fff; --muted: #f1f6ea; --rule: rgba(255,255,255,.3); --hot: #ffdf9a; }
 }
+.theme { position: absolute; right: max(clamp(18px, 4vw, 44px), calc(50% - 546px)); top: 20px; display: flex; border: 1px solid rgba(238,241,234,.28); }   /* always over the dark top of the sky */
+.theme button { min-height: 40px; padding: 0 14px; background: none; border: 0; color: #c3ced2; font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; transition: background .25s, color .25s; }
+.theme button:hover { color: #fff; }
+.theme button[aria-pressed="true"] { background: #eef1ea; color: #06090b; }
 
 /* ---------- intro: roll to enter ---------- */
 #intro { position: fixed; inset: 0; z-index: 15; display: none; place-items: center; text-align: center; overflow: hidden; }
@@ -240,6 +263,7 @@ html.locked, html.locked body { overflow: hidden; }
   h1 .l > span, .tape div, .dot { animation: none; }
   .js .reveal, .js .reveal.pre { transition: none; opacity: 1; transform: none; }
   #field, #cur, #prog { display: none; }
+  .hero, .tape, .sky, .sky::after, .dusk, .end::before, .end::after { transition: none; }
 }
 </style>
 </head>
@@ -305,6 +329,33 @@ html.locked, html.locked body { overflow: hidden; }
 </div>
 
 <div class="sky">
+<i class="dusk"></i>
+<div class="theme" role="group" aria-label="Sky theme">
+  <button type="button" data-set="system">System</button><button type="button" data-set="light">Light</button><button type="button" data-set="dark">Dark</button>
+</div>
+<script>
+/* theme: follows the device until a choice is made here; the choice is remembered, and "System" clears it */
+(function () {
+  var root = document.documentElement, os = matchMedia("(prefers-color-scheme: dark)"), btns = document.querySelectorAll(".theme button"), choice = null, FILES = { light: ["sky_tile", "grass_footer"], dark: ["night_sky_tile", "night_grass_footer"] };
+  try { choice = localStorage.getItem("theme"); } catch (e) {}
+  if (choice !== "light" && choice !== "dark") choice = null;
+  function theme() { return choice || (os.matches ? "dark" : "light"); }
+  function show() { var t = theme(); root.classList.add(t === "dark" ? "night" : "day"); getComputedStyle(document.querySelector(".sky"), "::after").opacity; root.dataset.theme = t; }
+  function update(first) {
+    btns.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.set === (choice || "system"))); });
+    if (first) return show();
+    var left = 2, t = theme();   // load the other sky before fading to it
+    FILES[t].forEach(function (f) { var im = new Image(); im.onload = im.onerror = function () { if (--left === 0) show(); }; im.src = "assets/sky/" + f + ".webp"; });
+  }
+  btns.forEach(function (b) { b.addEventListener("click", function () {
+    choice = b.dataset.set === "system" ? null : b.dataset.set;
+    try { if (choice) localStorage.setItem("theme", choice); else localStorage.removeItem("theme"); } catch (e) {}
+    update();
+  }); });
+  os.addEventListener("change", function () { if (!choice) update(); });
+  update(true);
+})();
+</script>
 <main>
   <section id="work"><div class="wrap">
     <div class="head"><h2>Client work</h2><span>01 entry · shipped to real users</span></div>

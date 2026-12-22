@@ -13,6 +13,10 @@ const CONFIG = {
 };
 const START = { theta: -0.5, phi: 1.42 };   // opening camera angle: round, down
 /* "Snoopy Pilot" (https://skfb.ly/pOt88) by SidewalkNZ, CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/); shown as dots. The visible credit is in #credits at the bottom of index.html. */
+const BACKDROP = {     // behind the model: [centre, edges]; the dark edges match the night sky tile
+  light: [[0.066, 0.072, 0.078], [0.022, 0.027, 0.031]],
+  dark: [[0.133, 0.176, 0.243], [0.102, 0.141, 0.196]],
+};
 const MODEL = new URL("beagle.glb", import.meta.url).href;
 
 /* ---------- model to dots ---------- */
@@ -143,11 +147,11 @@ const backdropMaterial = (uniforms) => new THREE.ShaderMaterial({
   uniforms, depthTest: false, depthWrite: false,
   vertexShader: "void main() { gl_Position = vec4(position.xy, 1., 1.); }",
   fragmentShader: /* glsl */`
-    uniform vec2 uRes, uCentre; uniform float uTime;
+    uniform vec2 uRes, uCentre; uniform float uTime; uniform vec3 uNear, uFar;
     float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
     void main() {
       float d = distance(gl_FragCoord.xy, uCentre) / uRes.y;
-      vec3 c = mix(vec3(.066, .072, .078), vec3(.022, .027, .031), smoothstep(0., .95, d));
+      vec3 c = mix(uNear, uFar, smoothstep(0., .95, d));
       c += (hash(gl_FragCoord.xy + floor(uTime * 12.) * 17.) - .5) * .028;   // film grain
       gl_FragColor = vec4(c, 1.);
     }`,
@@ -176,7 +180,13 @@ function createStage(canvas, hero) {
 
   const val = (value) => ({ value });
   const U = { uReveal: val(0), uGlow: val(0), uRadius: val(CONFIG.glowRadius), uPower: val(CONFIG.glowIntensity), uStep: val(0.02), uPx: val(1), uHit: val(new THREE.Vector3(0, 9, 0)) };
-  const B = { uRes: val(new THREE.Vector2()), uCentre: val(new THREE.Vector2()), uTime: val(0), uDpr: val(1) };
+  const B = { uRes: val(new THREE.Vector2()), uCentre: val(new THREE.Vector2()), uTime: val(0), uDpr: val(1), uNear: val(new THREE.Vector3()), uFar: val(new THREE.Vector3()) };
+  const near = new THREE.Vector3(), far = new THREE.Vector3();   // where the backdrop is heading
+  function theme(jump) {
+    const c = BACKDROP[document.documentElement.dataset.theme] || BACKDROP.light; near.fromArray(c[0]); far.fromArray(c[1]);
+    if (jump) { B.uNear.value.copy(near); B.uFar.value.copy(far); }
+  }
+  theme(true);
 
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), backdropMaterial(B)); quad.frustumCulled = false; quad.renderOrder = -2; scene.add(quad);
   const starGeo = new THREE.BufferGeometry(), sp = [], ss = [];
@@ -234,6 +244,7 @@ function createStage(canvas, hero) {
       if (!dragging) sway += dt * (pointer ? 0.35 : 1);
       model.rotation.y = Math.sin(sway * 0.45) * CONFIG.drift;
     }
+    const f = 1 - Math.exp(-dt * 6); B.uNear.value.lerp(near, f); B.uFar.value.lerp(far, f);
     controls.update();
     orbit.setFromVector3(offset.copy(camera.position).sub(controls.target));
     aim(orbit); model.updateMatrixWorld(); camera.updateMatrixWorld();
@@ -266,13 +277,14 @@ function createStage(canvas, hero) {
   controls.addEventListener("end", () => { dragging = false; });
   if (still) controls.addEventListener("change", kick);
   const ro = new ResizeObserver(() => { if (baked) { frame(); if (open) kick(); } }); ro.observe(hero);
+  const mo = new MutationObserver(() => { theme(still || !visible); kick(); }); mo.observe(document.documentElement, { attributeFilter: ["data-theme"] });
   const io = new IntersectionObserver((es) => { visible = es[0].isIntersecting; last = performance.now(); if (visible) kick(); }); io.observe(hero);
 
   return {
     ready, config: CONFIG,
     set(o) { const n = CONFIG.dots; Object.assign(CONFIG, o); U.uRadius.value = CONFIG.glowRadius; U.uPower.value = CONFIG.glowIntensity; if (baked && CONFIG.dots !== n) fill(); kick(); },
     dispose() {
-      if (dead) return; dead = true; cancelAnimationFrame(raf); off.abort(); ro.disconnect(); io.disconnect(); controls.dispose();
+      if (dead) return; dead = true; cancelAnimationFrame(raf); off.abort(); ro.disconnect(); io.disconnect(); mo.disconnect(); controls.dispose();
       scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
       renderer.dispose(); renderer.forceContextLoss();
     },
