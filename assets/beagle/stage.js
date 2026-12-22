@@ -13,8 +13,8 @@ const CONFIG = {
 };
 const START = { theta: -0.5, phi: 1.42 };   // opening camera angle: round, down
 /* "Snoopy Pilot" (https://skfb.ly/pOt88) by SidewalkNZ, CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/); shown as dots. The visible credit is in #credits at the bottom of index.html. */
-const BACKDROP = {     // behind the model: [centre, edges]; the dark edges match the night sky tile
-  light: [[0.066, 0.072, 0.078], [0.022, 0.027, 0.031]],
+const BACKDROP = {     // behind the model: [centre, edges]; the edges match the day and night sky tiles
+  light: [[0.725, 0.862, 0.892], [0.651, 0.808, 0.843]],
   dark: [[0.133, 0.176, 0.243], [0.102, 0.141, 0.196]],
 };
 const MODEL = new URL("beagle.glb", import.meta.url).href;
@@ -104,9 +104,9 @@ function sample({ geo, uv, tone }, count) {
 /* ---------- shaders ---------- */
 const DOT = /* glsl */`
   attribute vec2 aLook;
-  uniform float uReveal, uGlow, uRadius, uPower, uStep, uPx;
+  uniform float uReveal, uGlow, uRadius, uPower, uStep, uPx, uDay;
   uniform vec3 uHit;
-  varying float vLight;
+  varying float vLight, vGlow;
   float rnd(float s, float k) { return fract(sin(s * k) * 43758.5453); }
   vec3 scatter(float s) {   // where a dot waits among the stars before it joins the model
     float a = rnd(s, 91.7) * 6.283, z = rnd(s, 247.3) * 2. - 1., r = sqrt(1. - z * z);
@@ -121,6 +121,8 @@ const DOT = /* glsl */`
     float key = clamp(dot(vn, normalize(vec3(-.55, .7, .6))) * .5 + .5, 0., 1.), rim = pow(1. - clamp(face, 0., 1.), 3.);
     float tone = smoothstep(.02, .72, aLook.x);
     float light = tone * (.1 + .56 * key * key) + rim * .32 + .075;
+    float ink = clamp((1. - tone) * .72 + (1. - key * key) * .36 + rim * .5, 0., 1.);   // by day: dark dots, densest on dark markings and in shadow
+    vGlow = g;
     float show = mix(1., step(.02, face), k);
     gl_Position = projectionMatrix * mv;
     float cell = uStep * uPx / -mv.z;   // one grid square, in device pixels
@@ -128,42 +130,54 @@ const DOT = /* glsl */`
 const dotMaterial = (uniforms) => new THREE.ShaderMaterial({
   uniforms, transparent: true, depthWrite: false,
   vertexShader: DOT + `
-    vLight = mix(.4, light + g * .9, k);
-    gl_PointSize = show * max(1.2, cell * mix(.22, clamp(.26 + .42 * light + .3 * g, 0., .98), k));
+    vLight = mix(.4, mix(light, .4 + .6 * ink, uDay) + g * .9, k);
+    gl_PointSize = show * max(1.2, cell * mix(.22, clamp(mix(.26 + .42 * light, .27 + .6 * ink, uDay) + .3 * g, 0., .98), k));
     if (show < .5) gl_Position = vec4(2., 2., 2., 1.);
   }`,
-  fragmentShader: "varying float vLight; void main() { gl_FragColor = vec4(vec3(.95, .97, 1.), min(1., vLight)); }",
+  fragmentShader: "uniform float uDay; varying float vLight, vGlow; void main() { gl_FragColor = vec4(mix(vec3(.95, .97, 1.), mix(vec3(.07, .13, .17), vec3(.72, .27, .02), min(1., vGlow)), uDay), min(1., vLight)); }",
 });
 const haloMaterial = (uniforms) => new THREE.ShaderMaterial({
-  uniforms, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+  uniforms, transparent: true, depthWrite: false, depthTest: false,
+  blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,   // adds light by night, tints like sunlight by day
   vertexShader: DOT + `
     vLight = g * (.35 + .65 * tone);
     gl_PointSize = cell * 7.;
     if (show < .5 || g < .02) gl_Position = vec4(2., 2., 2., 1.);
   }`,
-  fragmentShader: "varying float vLight; void main() { float r = length(gl_PointCoord - .5) * 2.; if (r > 1.) discard; gl_FragColor = vec4(vec3(.85, .93, 1.), vLight * .11 * pow(1. - r, 2.)); }",
+  fragmentShader: "uniform float uDay; varying float vLight; void main() { float r = length(gl_PointCoord - .5) * 2.; if (r > 1.) discard; float a = vLight * .11 * pow(1. - r, 2.); gl_FragColor = vec4(mix(vec3(.85, .93, 1.), vec3(1., .77, .3), uDay) * a, a * uDay); }",
 });
+const SKY = /* glsl */`
+    uniform vec2 uRes, uCentre; uniform float uTime; uniform vec3 uNear, uFar;
+    float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+    vec3 sky() {
+      float d = distance(gl_FragCoord.xy, uCentre) / uRes.y;
+      vec3 c = mix(uNear, uFar, smoothstep(0., .95, d));
+      return c + (hash(gl_FragCoord.xy + floor(uTime * 12.) * 17.) - .5) * .028;   // film grain
+    }`;
 const backdropMaterial = (uniforms) => new THREE.ShaderMaterial({
   uniforms, depthTest: false, depthWrite: false,
   vertexShader: "void main() { gl_Position = vec4(position.xy, 1., 1.); }",
-  fragmentShader: /* glsl */`
-    uniform vec2 uRes, uCentre; uniform float uTime; uniform vec3 uNear, uFar;
-    float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+  fragmentShader: SKY + "void main() { gl_FragColor = vec4(sky(), 1.); }",
+});
+/* the solid model: hides the dots on the far side and catches the pointer ray. Invisible by night, paper white under the ink dots by day */
+const bodyMaterial = (uniforms) => new THREE.ShaderMaterial({
+  uniforms, colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 4,
+  vertexShader: "varying vec3 vN; void main() { vN = normalMatrix * normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+  fragmentShader: SKY + `
+    uniform float uDay, uReveal; varying vec3 vN;
     void main() {
-      float d = distance(gl_FragCoord.xy, uCentre) / uRes.y;
-      vec3 c = mix(uNear, uFar, smoothstep(0., .95, d));
-      c += (hash(gl_FragCoord.xy + floor(uTime * 12.) * 17.) - .5) * .028;   // film grain
-      gl_FragColor = vec4(c, 1.);
+      float key = clamp(dot(normalize(vN), normalize(vec3(-.55, .7, .6))) * .5 + .5, 0., 1.);
+      gl_FragColor = vec4(mix(sky(), mix(vec3(.72, .81, .84), vec3(.985, .98, .95), smoothstep(.1, .8, key)), uDay * smoothstep(.45, 1., uReveal)), 1.);
     }`,
 });
 const starMaterial = (uniforms) => new THREE.ShaderMaterial({
   uniforms, transparent: true, depthWrite: false, depthTest: false,
   vertexShader: /* glsl */`
-    attribute float aSeed; uniform float uTime, uDpr; varying float vA;
+    attribute float aSeed; uniform float uTime, uDpr, uDay; varying float vA;
     void main() {
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
       float f = fract(aSeed * 57.3); gl_PointSize = uDpr * (f > .9 ? 2.4 : 1.4);
-      vA = (.22 + .6 * f * f) * (.8 + .2 * sin(uTime * (.4 + aSeed) + aSeed * 40.));
+      vA = (.22 + .6 * f * f) * (.8 + .2 * sin(uTime * (.4 + aSeed) + aSeed * 40.)) * (1. - uDay);   // no stars by day
     }`,
   fragmentShader: "varying float vA; void main() { gl_FragColor = vec4(.86, .9, .95, vA); }",
 });
@@ -179,12 +193,12 @@ function createStage(canvas, hero) {
   canvas.style.touchAction = "pan-y";   // sideways drags turn the model, vertical ones still scroll the page
 
   const val = (value) => ({ value });
-  const U = { uReveal: val(0), uGlow: val(0), uRadius: val(CONFIG.glowRadius), uPower: val(CONFIG.glowIntensity), uStep: val(0.02), uPx: val(1), uHit: val(new THREE.Vector3(0, 9, 0)) };
-  const B = { uRes: val(new THREE.Vector2()), uCentre: val(new THREE.Vector2()), uTime: val(0), uDpr: val(1), uNear: val(new THREE.Vector3()), uFar: val(new THREE.Vector3()) };
-  const near = new THREE.Vector3(), far = new THREE.Vector3();   // where the backdrop is heading
+  const U = { uReveal: val(0), uGlow: val(0), uRadius: val(CONFIG.glowRadius), uPower: val(CONFIG.glowIntensity), uStep: val(0.02), uPx: val(1), uHit: val(new THREE.Vector3(0, 9, 0)), uDay: val(0) };
+  const B = { uRes: val(new THREE.Vector2()), uCentre: val(new THREE.Vector2()), uTime: val(0), uDpr: val(1), uNear: val(new THREE.Vector3()), uFar: val(new THREE.Vector3()), uDay: U.uDay, uReveal: U.uReveal };
+  const near = new THREE.Vector3(), far = new THREE.Vector3(); let day = 0;   // where the backdrop is heading
   function theme(jump) {
-    const c = BACKDROP[document.documentElement.dataset.theme] || BACKDROP.light; near.fromArray(c[0]); far.fromArray(c[1]);
-    if (jump) { B.uNear.value.copy(near); B.uFar.value.copy(far); }
+    const dark = document.documentElement.dataset.theme === "dark", c = dark ? BACKDROP.dark : BACKDROP.light; day = dark ? 0 : 1; near.fromArray(c[0]); far.fromArray(c[1]);
+    if (jump) { B.uNear.value.copy(near); B.uFar.value.copy(far); U.uDay.value = day; }
   }
   theme(true);
 
@@ -244,7 +258,7 @@ function createStage(canvas, hero) {
       if (!dragging) sway += dt * (pointer ? 0.35 : 1);
       model.rotation.y = Math.sin(sway * 0.45) * CONFIG.drift;
     }
-    const f = 1 - Math.exp(-dt * 6); B.uNear.value.lerp(near, f); B.uFar.value.lerp(far, f);
+    const f = 1 - Math.exp(-dt * 6); B.uNear.value.lerp(near, f); B.uFar.value.lerp(far, f); U.uDay.value += (day - U.uDay.value) * f; proxy.material.colorWrite = U.uDay.value > 0.004;
     controls.update();
     orbit.setFromVector3(offset.copy(camera.position).sub(controls.target));
     aim(orbit); model.updateMatrixWorld(); camera.updateMatrixWorld();
@@ -260,8 +274,7 @@ function createStage(canvas, hero) {
     baked = bake(gltf.scene);
     gltf.scene.traverse((o) => { if (!o.isMesh) return; o.geometry.dispose(); if (o.skeleton) o.skeleton.dispose(); const m = o.material.map; if (m) { if (m.image && m.image.close) m.image.close(); m.dispose(); } o.material.dispose(); });
     const p = baked.geo.attributes.position; girth = 0; for (let i = 0; i < p.count; i++) girth = Math.max(girth, Math.hypot(p.getX(i), p.getZ(i)));
-    // never drawn in colour: it hides the dots on the far side, and it is what the pointer ray hits
-    proxy = new THREE.Mesh(baked.geo, new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 4 })); model.add(proxy);
+    proxy = new THREE.Mesh(baked.geo, bodyMaterial(B)); model.add(proxy);
     fill(); aim(orbit.set(1, START.phi, START.theta)); controls.update(); frame();
     if (still) { model.updateMatrixWorld(); U.uHit.value.set(-0.2, 0.55, 0.45); U.uGlow.value = 0.35; }
     await renderer.compileAsync(scene, camera);
