@@ -11,12 +11,7 @@ const CONFIG = {
   glowIntensity: 1,    // 0 = off, 1 = default, 2 = strong
   drift: 0.22,         // idle sway in radians, 0 = still
 };
-const VIEWS = [        // the prev/next stops: angle round, angle down, zoom, height looked at
-  { theta: -0.5, phi: 1.42, zoom: 1, y: 0 },
-  { theta: -1.57, phi: 1.5, zoom: 1, y: 0 },
-  { theta: 2.6, phi: 1.3, zoom: 1, y: 0 },
-  { theta: 0.3, phi: 1.5, zoom: 1.5, y: 0.4 },
-];
+const START = { theta: -0.5, phi: 1.42 };   // opening camera angle: round, down
 /* "Snoopy Pilot" (https://skfb.ly/pOt88) by SidewalkNZ, CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/); shown as dots. The visible credit is in #credits at the bottom of index.html. */
 const MODEL = new URL("beagle.glb", import.meta.url).href;
 
@@ -170,7 +165,7 @@ const starMaterial = (uniforms) => new THREE.ShaderMaterial({
 });
 
 /* ---------- stage ---------- */
-function createStage(canvas, hero, nav) {
+function createStage(canvas, hero) {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches, off = new AbortController(), on = { signal: off.signal, passive: true };
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100), model = new THREE.Group(); scene.add(model);
@@ -189,8 +184,8 @@ function createStage(canvas, hero, nav) {
   starGeo.setAttribute("position", new THREE.Float32BufferAttribute(sp, 3)); starGeo.setAttribute("aSeed", new THREE.Float32BufferAttribute(ss, 1));
   const stars = new THREE.Points(starGeo, starMaterial(B)); stars.renderOrder = -1; scene.add(stars);
 
-  let baked = null, proxy = null, dots = null, halo = null, girth = 1, dist = 8, goal = null, view = 0, zoom = 1;
-  let raf = 0, last = 0, time = 0, sway = 0, visible = true, open = false, dead = false, dragging = false, free = false, pointer = null;
+  let baked = null, proxy = null, dots = null, halo = null, girth = 1, dist = 8;
+  let raf = 0, last = 0, time = 0, sway = 0, visible = true, open = false, dead = false, dragging = false, pointer = null;
 
   function fill() {
     const s = sample(baked, CONFIG.dots); U.uStep.value = s.step;
@@ -213,16 +208,9 @@ function createStage(canvas, hero, nav) {
   }
   const orbit = new THREE.Spherical(), offset = new THREE.Vector3(), ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), hit = new THREE.Vector3(), ORIGIN = new THREE.Vector3();
   function aim(s) {   // the camera starts further out and pushes in as the intro opens
-    s.radius = dist / zoom * (1 + 0.55 * Math.pow(1 - U.uReveal.value, 3)); s.makeSafe();
+    s.radius = dist * (1 + 0.55 * Math.pow(1 - U.uReveal.value, 3)); s.makeSafe();
     camera.position.copy(controls.target).add(offset.setFromSpherical(s)); camera.lookAt(controls.target);
   }
-  function go(i, jump) {
-    view = (i + VIEWS.length) % VIEWS.length; goal = VIEWS[view]; free = false;
-    nav.querySelector("b").textContent = String(view + 1).padStart(2, "0");
-    if (jump) { zoom = goal.zoom; controls.target.y = goal.y; aim(orbit.set(1, goal.phi, goal.theta)); goal = null; controls.update(); }
-    kick();
-  }
-
   /* the glow follows the surface under the pointer; just off the edge it follows the nearest depth, so the outline still reacts */
   function trace(dt) {
     if (still) return;
@@ -248,20 +236,13 @@ function createStage(canvas, hero, nav) {
     }
     controls.update();
     orbit.setFromVector3(offset.copy(camera.position).sub(controls.target));
-    if (goal) {
-      const k = 1 - Math.exp(-dt * 4.2), turn = Math.atan2(Math.sin(goal.theta - orbit.theta), Math.cos(goal.theta - orbit.theta));
-      orbit.theta += turn * k; orbit.phi += (goal.phi - orbit.phi) * k; zoom += (goal.zoom - zoom) * k; controls.target.y += (goal.y - controls.target.y) * k;
-      if (Math.abs(turn) + Math.abs(goal.phi - orbit.phi) + Math.abs(goal.zoom - zoom) < 0.002) goal = null;
-    } else if (free) {   // a drag leaves the close-up, so the model never swings over the text
-      const k = still ? 1 : 1 - Math.exp(-dt * 5); zoom += (1 - zoom) * k; controls.target.y -= controls.target.y * k;
-    }
     aim(orbit); model.updateMatrixWorld(); camera.updateMatrixWorld();
     trace(dt);
     renderer.render(scene, camera);
     if (!still) kick();
   }
   function kick() { if (!raf && !dead && open && baked) raf = requestAnimationFrame(tick); }
-  function start() { if (open) return; open = true; last = performance.now(); nav.classList.add("on"); kick(); }
+  function start() { if (open) return; open = true; last = performance.now(); kick(); }
 
   const ready = new GLTFLoader().loadAsync(MODEL).then(async (gltf) => {
     if (dead) return;
@@ -270,7 +251,7 @@ function createStage(canvas, hero, nav) {
     const p = baked.geo.attributes.position; girth = 0; for (let i = 0; i < p.count; i++) girth = Math.max(girth, Math.hypot(p.getX(i), p.getZ(i)));
     // never drawn in colour: it hides the dots on the far side, and it is what the pointer ray hits
     proxy = new THREE.Mesh(baked.geo, new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 4 })); model.add(proxy);
-    fill(); go(0, true); frame();
+    fill(); aim(orbit.set(1, START.phi, START.theta)); controls.update(); frame();
     if (still) { model.updateMatrixWorld(); U.uHit.value.set(-0.2, 0.55, 0.45); U.uGlow.value = 0.35; }
     await renderer.compileAsync(scene, camera);
     if (dead) return;
@@ -281,11 +262,9 @@ function createStage(canvas, hero, nav) {
   hero.addEventListener("pointermove", (e) => { const b = canvas.getBoundingClientRect(); pointer = { x: (e.clientX - b.left) / b.width * 2 - 1, y: 1 - (e.clientY - b.top) / b.height * 2 }; }, on);
   for (const t of ["pointerleave", "pointercancel"]) hero.addEventListener(t, () => { pointer = null; }, on);
   hero.addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") pointer = null; }, on);
-  controls.addEventListener("start", () => { dragging = free = true; goal = null; });
+  controls.addEventListener("start", () => { dragging = true; });
   controls.addEventListener("end", () => { dragging = false; });
   if (still) controls.addEventListener("change", kick);
-  const [prev, next] = nav.querySelectorAll("button");
-  prev.addEventListener("click", () => go(view - 1, still), on); next.addEventListener("click", () => go(view + 1, still), on);
   const ro = new ResizeObserver(() => { if (baked) { frame(); if (open) kick(); } }); ro.observe(hero);
   const io = new IntersectionObserver((es) => { visible = es[0].isIntersecting; last = performance.now(); if (visible) kick(); }); io.observe(hero);
 
@@ -295,7 +274,7 @@ function createStage(canvas, hero, nav) {
     dispose() {
       if (dead) return; dead = true; cancelAnimationFrame(raf); off.abort(); ro.disconnect(); io.disconnect(); controls.dispose();
       scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
-      renderer.dispose(); renderer.forceContextLoss(); nav.classList.remove("on");
+      renderer.dispose(); renderer.forceContextLoss();
     },
   };
 }
@@ -303,7 +282,7 @@ function createStage(canvas, hero, nav) {
 /* ---------- mount ---------- */
 const canvas = document.getElementById("stage");
 try {
-  const stage = window.beagle = createStage(canvas, document.getElementById("top"), document.getElementById("views"));
+  const stage = window.beagle = createStage(canvas, document.getElementById("top"));
   stage.ready.catch((e) => { console.warn("Hero model unavailable:", e); stage.dispose(); canvas.remove(); });   // the text stands on its own
   addEventListener("pagehide", (e) => { if (!e.persisted) stage.dispose(); });
   if (new URLSearchParams(location.search).has("tune")) {

@@ -66,11 +66,6 @@ h1 em { font-style: normal; color: var(--bid); }
 @keyframes rise { from { transform: translateY(105%);} to { transform: none;} }
 .lede { max-width: 54ch; margin: 28px 0 0; font-size: clamp(17px, 1.6vw, 20px); color: #cfd6d2; }
 
-.views { display: flex; align-items: center; gap: 14px; margin-top: 34px; font: 500 12px/1 var(--mono); letter-spacing: .1em; color: var(--muted); visibility: hidden; opacity: 0; transition: opacity .8s .9s; }
-.views.on { visibility: visible; opacity: 1; }
-.views b { font-weight: 500; color: var(--ink); }
-.views button { width: 44px; height: 44px; padding: 0; background: none; border: 1px solid #33424a; color: var(--ink); font: 500 15px/1 var(--mono); cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
-.views button:hover { background: var(--ink); border-color: var(--ink); color: var(--night); }
 .tune { position: fixed; right: 16px; bottom: 16px; z-index: 50; display: grid; gap: 8px; padding: 14px; background: rgba(6,9,11,.9); border: 1px solid var(--rule); font-size: 11px; color: var(--muted); }
 .tune label { display: grid; grid-template-columns: 13ch 150px 6ch; gap: 10px; align-items: center; }
 
@@ -269,9 +264,6 @@ html.locked, html.locked body { overflow: hidden; }
       <span class="l"><span>Daniel <em>Hu</em></span></span>
     </h1>
     <p class="lede">I'm a Data Science student at the University of Michigan. I build AI and data systems, and most of my time goes to the unglamorous part: testing whether they work. Snoopy is the role model: looks asleep on the roof, is actually a flying ace.</p>
-    <div class="views" id="views" role="group" aria-label="Turn the beagle">
-      <button type="button" aria-label="Previous view">←</button><span aria-live="polite"><b>01</b> / 04</span><button type="button" aria-label="Next view">→</button>
-    </div>
   </div>
 </header>
 
