@@ -6,7 +6,6 @@
 <title>Daniel Hu</title>
 <meta name="description" content="Daniel Hu. Data Science at the University of Michigan. AI and data systems, tested properly.">
 <meta name="theme-color" content="#06090b">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Hanken+Grotesk:wght@400;500;600&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -142,57 +141,30 @@ h2 { font: 800 clamp(30px, 4.6vw, 54px)/1 var(--display); text-transform: upperc
 #intro.open::before { transform: translateX(-101%); } #intro.open::after { transform: translateX(101%); }
 #fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; transition: opacity .5s; }
 #intro.open #fx { opacity: 0; }
-#intro .in { position: relative; z-index: 1; }
-#intro.shake .in { animation: shake .5s cubic-bezier(.3,.7,.3,1); }
-@keyframes shake { 0% { transform: translate(0,14px) scale(1.03);} 20% { transform: translate(-9px,-7px);} 40% { transform: translate(8px,5px);} 60% { transform: translate(-5px,3px);} 80% { transform: translate(3px,-2px);} 100% { transform: none; } }
+#intro .in { position: absolute; left: 0; right: 0; bottom: var(--texty, 45vh); z-index: 2; pointer-events: none; }
 #intro.won .t { animation: pop .9s cubic-bezier(.2,1.5,.4,1); }
 @keyframes pop { 0% { filter: blur(10px); opacity: 0; } 100% { filter: blur(0); opacity: 1; } }
-#intro.won .die { filter: drop-shadow(0 0 34px rgba(255,196,77,.9)); }
 #intro .flash { position: absolute; inset: 0; background: var(--gold); opacity: 0; pointer-events: none; z-index: 2; }
 #intro.won .flash { animation: flash .8s ease-out; }
-@keyframes flash { 0% { opacity: .3; } 100% { opacity: 0; } }
-#intro .in { transition: opacity .45s, transform .6s; padding: 20px; }
+@keyframes flash { 0% { opacity: .22; } 100% { opacity: 0; } }
+#intro .in { transition: opacity .45s, transform .6s; padding: 0 20px; }
 #intro.open .in { opacity: 0; transform: scale(1.25); }
-#intro .k { font: 500 12px/1.5 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0; }
-#intro .t { transition: color .4s, transform .9s cubic-bezier(.16,1,.3,1) !important; font: 900 clamp(46px, 9vw, 110px)/.9 var(--display); text-transform: uppercase; margin: 14px 0 0; min-height: .9em; font-variant-numeric: tabular-nums; transition: color .3s, transform .5s cubic-bezier(.2,1.6,.4,1); }
-#intro.won .t { color: var(--gold); transform: scale(1.45); margin: 22px 0 18px; text-shadow: 0 0 70px rgba(255,196,77,.45); }
-#intro .s { font: 400 13px/1.7 var(--mono); color: var(--muted); margin: 18px 0 0; min-height: 3.4em; }
+#scene { position: absolute; inset: 0; overflow: hidden; opacity: 0; transition: opacity .45s; will-change: transform; }
+#intro.ready #scene { opacity: 1; }
+#intro.open #scene { opacity: 0; }
+#tableBg { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; }
+#scene .dim { position: absolute; inset: 0; opacity: 0; transition: opacity .5s; background: radial-gradient(ellipse 75% 60% at 50% 58%, rgba(6,9,11,.35), rgba(6,9,11,.86)); }
+#intro.won .dim { opacity: 1; }
+#actors { position: absolute; inset: 0; width: 100%; height: 100%; }
+#intro .k { position: absolute; z-index: 3; left: 32px; top: 28px; font: 500 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #aeb9b4; margin: 0; }
+#intro .t { transform-origin: 50% 100%; transition: color .4s, transform .9s cubic-bezier(.16,1,.3,1); font: 900 min(calc(var(--u, .7px) * 128), 14vw)/.86 var(--display); letter-spacing: .01em; text-transform: uppercase; color: #dfe9dc; margin: 0; min-height: .86em; font-variant-numeric: tabular-nums; }
+#intro.won .t { color: var(--gold); transform: scale(1.7); text-shadow: 0 0 70px rgba(255,196,77,.45); }
+#intro .s { font: 500 max(13px, calc(var(--u, .7px) * 16))/1.6 var(--mono); color: #c3d0c7; margin: 8px auto 0; max-width: max(300px, calc(var(--u, .7px) * 800)); min-height: 1.6em; text-wrap: balance; }
 #intro .s b { color: var(--gold); font-weight: 500; }
-#dice { display: flex; gap: clamp(34px, 7vw, 70px); justify-content: center; margin: clamp(34px, 7vh, 70px) auto 0; padding: 30px; perspective: 900px; background: none; border: 0; cursor: pointer; }
+#dice { position: absolute; z-index: 2; left: 50%; top: var(--dicey, 60vh); width: var(--dicew, 300px); height: var(--diceh, 200px); transform: translateX(-50%); padding: 0; background: none; border: 0; cursor: pointer; }
 #dice, #dice:focus, #dice:focus-visible { outline: none; box-shadow: none; -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent; }
-.die { --d: clamp(84px, 13vw, 128px); width: var(--d); height: var(--d); animation: bob 3.2s ease-in-out infinite; }
-.die:nth-child(2) { animation-delay: -1.6s; }
-#dice:hover .die { filter: drop-shadow(0 0 26px rgba(255,196,77,.55)); }
-.die { perspective: 700px; transition: filter .3s; }
-.die, .cube { display: block; }
-.cube { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(-24deg) rotateY(32deg); transition: transform 1.7s cubic-bezier(.15,.75,.2,1); }
-.die:nth-child(2) .cube { transform: rotateX(-18deg) rotateY(-38deg); }
-.face { position: absolute; inset: 0; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 14%; gap: 4%; border-radius: 16%;
-  background: radial-gradient(circle at 30% 25%, #ffffff, #e4e8df 70%, #c9cec5); box-shadow: inset 0 0 0 1px rgba(6,9,11,.18); backface-visibility: hidden; }
-.face i { border-radius: 50%; } .face i.p { background: radial-gradient(circle at 35% 30%, #2a343a, #06090b); }
-.face.eight i.p { background: radial-gradient(circle at 35% 30%, #ffe08a, #b8860b); }
-#dice { position: relative; min-height: clamp(190px, 30vh, 280px); min-width: min(88vw, 520px); align-items: center; }
-#dice canvas.d3 { position: absolute; left: 50%; top: 50%; width: min(100vw, 900px); height: min(84vh, 680px); transform: translate(-50%, -52%); pointer-events: none; opacity: 0; transition: opacity .6s, transform .9s cubic-bezier(.6,0,.2,1); }
-#dice.three canvas.d3 { opacity: 1; }
-.die { visibility: hidden; }
-
-#intro.open #dice canvas.d3 { opacity: 0; transform: translate(-50%, -52%) scale(2.2); }
-#intro .t span { display: inline-block; }
-#intro.rolling:not(.won) .t { color: var(--muted); }
-@keyframes wave { 50% { transform: translateY(-7px); } }
-@keyframes glitch { 0% { text-shadow: 3px 0 var(--ask), -3px 0 var(--bid); } 100% { text-shadow: -3px 0 var(--ask), 3px 0 var(--bid); } }
-.face.eight i.p, .face.one i.p { background: #15161a !important; }
-.die { animation: none !important; }
-.face.one i.p { background: radial-gradient(circle at 35% 30%, #ff8a82, #d4332b); transform: scale(1.35); }
-.f1 { transform: translateZ(calc(var(--d) / 2)); } .f6 { transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); }
-.f2 { transform: rotateY(90deg) translateZ(calc(var(--d) / 2)); } .f5 { transform: rotateY(-90deg) translateZ(calc(var(--d) / 2)); }
-.f3 { transform: rotateX(90deg) translateZ(calc(var(--d) / 2)); } .f4 { transform: rotateX(-90deg) translateZ(calc(var(--d) / 2)); }
-#intro.rolling .die { animation: toss 1.7s cubic-bezier(.3,0,.4,1) both; }
-#intro.rolling .die:nth-child(2) { animation-name: toss2; }
-@keyframes bob { 50% { transform: translateY(-14px) rotate(3deg); } }
-@keyframes toss { 0% { transform: none; } 28% { transform: translate(-40px, -190px) rotate(-40deg); } 62% { transform: translate(8px, 10px); } 76% { transform: translate(0, -34px); } 88% { transform: translateY(4px); } 100% { transform: none; } }
-@keyframes toss2 { 0% { transform: none; } 32% { transform: translate(46px, -230px) rotate(50deg); } 66% { transform: translate(-8px, 10px); } 80% { transform: translate(0, -26px); } 90% { transform: translateY(4px); } 100% { transform: none; } }
-#skip { position: absolute; right: 22px; bottom: 20px; background: none; border: 0; color: var(--muted); font: 400 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; padding: 10px; }
+@media (max-width: 760px) { #intro .k { display: none; } #intro .s { font-size: 12px; } }
+#skip { position: absolute; z-index: 3; right: 22px; top: 18px; background: none; border: 0; color: #aeb9b4; font: 400 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; padding: 10px; }
 #skip:hover { color: var(--ink); }
 html.locked, html.locked body { overflow: hidden; }
 #field { transition: opacity .8s; } html.locked #field, html.locked #cur { opacity: 0 !important; }
@@ -238,16 +210,14 @@ html.locked, html.locked body { overflow: hidden; }
 <div id="prog" aria-hidden="true"></div>
 <div id="cur" aria-hidden="true"></div>
 <div id="intro" role="dialog" aria-label="Roll the dice to enter">
+  <div id="scene" aria-hidden="true"><img id="tableBg" alt=""><i class="dim"></i><canvas id="actors"></canvas></div>
   <canvas id="fx" aria-hidden="true"></canvas><div class="flash" aria-hidden="true"></div>
+  <p class="k">highroll.here</p>
   <div class="in">
-    <p class="k">highroll.here</p>
-    <p class="t" id="introT" aria-live="polite"><span style="animation-delay:0.00s">R</span><span style="animation-delay:-0.12s">o</span><span style="animation-delay:-0.24s">l</span><span style="animation-delay:-0.36s">l</span><span style="animation-delay:-0.48s">&nbsp;</span><span style="animation-delay:-0.60s">t</span><span style="animation-delay:-0.72s">o</span><span style="animation-delay:-0.84s">&nbsp;</span><span style="animation-delay:-0.96s">e</span><span style="animation-delay:-1.08s">n</span><span style="animation-delay:-1.20s">t</span><span style="animation-delay:-1.32s">e</span><span style="animation-delay:-1.44s">r</span></p>
-    <button id="dice" type="button" aria-label="Roll the dice">
-      <span class="die"><span class="cube" id="c1"></span></span>
-      <span class="die"><span class="cube" id="c2"></span></span>
-    </button>
+    <p class="t" id="introT" aria-live="polite">Roll to enter</p>
     <p class="s" id="introS">Click the dice.</p>
   </div>
+  <button id="dice" type="button" aria-label="Roll the dice"></button>
   <button id="skip" type="button">Skip →</button>
 </div>
 <script>
@@ -620,18 +590,155 @@ html.locked, html.locked body { overflow: hidden; }
     })(performance.now());
   })();
 
+  /* ---- intro scene: the illustrated craps table, seen through the dog's eyes. Paws, snout and dice are separate layers drawn over the table picture.
+     The drawn dice are used until they leave the paws; in the air they become inked cubes that can land on any face.
+     All coordinates are pixels of the 2000 x 1500 artwork (see assets/craps-table/layers.json). ---- */
+  function makeTable(intro) {
+    var DIR = "assets/craps-table/web/", scene = document.getElementById("scene"), cv = document.getElementById("actors"), g = cv.getContext("2d");
+    var L = { table: null, die_a: [796, 947], die_b: [1009, 1034], paw_left: [-50, 1094], paw_right: [1249, 1098], snout_pov: [786, 1365] }, img = {}, left = 0;
+    var api = { ready: false, ROLL: 1900, onready: null, onfail: null, hover: 0 };
+    Object.keys(L).forEach(function (n) {
+      var im = n === "table" ? document.getElementById("tableBg") : new Image(); img[n] = im; left++;
+      im.onload = function () { if (--left === 0) { api.ready = true; intro.classList.add("ready"); if (api.onready) api.onready(); } };
+      im.onerror = function () { if (api.onfail) api.onfail(); };
+      im.src = DIR + n + ".webp";
+    });
+
+    /* layout: the table covers the screen; paws and snout stick to the bottom edge, whatever the screen shape */
+    var V = {};
+    function layout() {
+      var w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio || 1, 2, Math.sqrt(6e6 / (w * h))), s = Math.max(w / 2000, h / 1500), crop = 1500 - h / s, half = w / s / 2;
+      V = { w: w, h: h, d: d, s: s, ox: w / 2 - 1000 * s, top: crop * .4, paw: -crop * .6, inset: half < 565 ? Math.min(230, 565 - half) : -Math.max(0, crop - 430) * .6 };   // paws move in on narrow screens, out on very wide ones
+      V.low = Math.max(0, crop - 430);   // very short view: lift the dice and lower the muzzle so they never touch
+      V.dice = -crop * .16 - Math.max(0, V.inset) * .62 - V.low * .45;
+      V.oy = -V.top * s;
+      cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+      var b = img.table.style; b.width = 2000 * s + "px"; b.height = 1500 * s + "px"; b.transform = "translate(" + V.ox + "px," + V.oy + "px)";
+      var Y = function (y) { return (y + V.dice) * s + V.oy; };
+      intro.style.setProperty("--texty", h - Y(930) + "px");          // the words sit just above the dice
+      intro.style.setProperty("--dicey", Y(925) + "px"); intro.style.setProperty("--diceh", 300 * s + "px"); intro.style.setProperty("--dicew", 470 * s + "px");
+      intro.style.setProperty("--u", s + "px");
+    }
+    layout(); addEventListener("resize", layout);
+
+    /* small maths helpers */
+    var mix = function (a, b, t) { return a + (b - a) * t; }, clamp = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
+    var io = function (t) { return t * t * (3 - 2 * t); }, out = function (t) { return 1 - Math.pow(1 - t, 3); }, inn = function (t) { return t * t; };
+    function keys(t, k) { for (var i = 1; i < k.length; i++) if (t < k[i][0]) return mix(k[i - 1][1], k[i][1], (k[i][2] || io)(clamp((t - k[i - 1][0]) / (k[i][0] - k[i - 1][0])))); return k[k.length - 1][1]; }
+    function axis(x, y, z, a) { var l = Math.hypot(x, y, z), s = Math.sin(a / 2) / l; return [x * s, y * s, z * s, Math.cos(a / 2)]; }
+    function mul(a, b) { return [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]]; }
+    function rot(q, v) { var x = q[0], y = q[1], z = q[2], w = q[3], a = 2 * (y * v[2] - z * v[1]), b = 2 * (z * v[0] - x * v[2]), c = 2 * (x * v[1] - y * v[0]); return [v[0] + w * a + y * c - z * b, v[1] + w * b + z * a - x * c, v[2] + w * c + x * b - y * a]; }
+
+    /* an inked cube: white faces, thick outline, thinner inner edges that stop short of the corners, like the drawn dice */
+    var PI = Math.PI, FACES = [   // normal, two in-face directions, pips
+      { n: [0, 1, 0], u: [1, 0, 0], v: [0, 0, 1], p: 1 }, { n: [0, -1, 0], u: [1, 0, 0], v: [0, 0, -1], p: 6 }, { n: [0, 0, 1], u: [1, 0, 0], v: [0, -1, 0], p: 2 },
+      { n: [0, 0, -1], u: [-1, 0, 0], v: [0, -1, 0], p: 5 }, { n: [1, 0, 0], u: [0, 0, -1], v: [0, -1, 0], p: 3 }, { n: [-1, 0, 0], u: [0, 0, 1], v: [0, -1, 0], p: 8 }];   // a lucky eight where a four would be
+    var PIPS = { 1: [[0, 0]], 2: [[-.5, -.5], [.5, .5]], 3: [[-.52, -.52], [0, 0], [.52, .52]], 5: [[-.52, -.52], [.52, -.52], [0, 0], [-.52, .52], [.52, .52]],
+      6: [[-.48, -.56], [-.48, 0], [-.48, .56], [.48, -.56], [.48, 0], [.48, .56]], 8: [[-.55, -.56], [0, -.56], [.55, -.56], [-.3, 0], [.3, 0], [-.55, .56], [0, .56], [.55, .56]] };
+    var UP = { 1: [0, 0, 0, 1], 6: axis(1, 0, 0, PI), 2: axis(1, 0, 0, -PI / 2), 5: axis(1, 0, 0, PI / 2) };   // turns that value to the top
+    var EL = 52 * PI / 180, CE = Math.cos(EL), SE = Math.sin(EL), HALF = 55;
+    function cube(x, y, s, q, boil) {
+      function P(v) { var r = rot(q, v), dep = r[1] * SE + r[2] * CE, k = HALF / (1 - dep * .055); return [r[0] * k, (-r[1] * CE + r[2] * SE) * k]; }
+      var seen = {}, i, vis = FACES.filter(function (f) { var r = rot(q, f.n); return r[1] * SE + r[2] * CE > .06; });
+      g.save(); g.translate(x, y); g.scale(s, s); g.lineJoin = g.lineCap = "round"; g.strokeStyle = g.fillStyle = "#000";
+      var wob = function (v) { var h = Math.sin(v[0] * 12.9 + v[1] * 78.2 + v[2] * 37.7 + boil * 4.1) * 43758.5; return (h - Math.floor(h) - .5) * 2.2; };
+      var quads = vis.map(function (f) { return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(function (c) { var v = [0, 1, 2].map(function (k) { return f.n[k] + f.u[k] * c[0] + f.v[k] * c[1]; }), p = P(v), id = v.map(Math.round).join(); return { p: [p[0] + wob(v), p[1] + wob([v[1], v[2], v[0]])], id: id }; }); });
+      var path = function () { quads.forEach(function (Q) { g.beginPath(); Q.forEach(function (c, k) { g[k ? "lineTo" : "moveTo"](c.p[0], c.p[1]); }); g.closePath(); g.lineWidth = 17; g.stroke(); }); };
+      path(); g.fillStyle = "#fff"; g.strokeStyle = "#fff";
+      quads.forEach(function (Q) { g.beginPath(); Q.forEach(function (c, k) { g[k ? "lineTo" : "moveTo"](c.p[0], c.p[1]); }); g.closePath(); g.fill(); g.lineWidth = 1.5; g.stroke(); });
+      g.strokeStyle = g.fillStyle = "#000"; g.lineWidth = 5.5;
+      quads.forEach(function (Q) { for (i = 0; i < 4; i++) { var a = Q[i], b = Q[(i + 1) % 4], id = a.id < b.id ? a.id + "|" + b.id : b.id + "|" + a.id;
+        if (seen[id]) { g.beginPath(); g.moveTo(mix(a.p[0], b.p[0], .1), mix(a.p[1], b.p[1], .1)); g.lineTo(mix(a.p[0], b.p[0], .9), mix(a.p[1], b.p[1], .9)); g.stroke(); } seen[id] = 1; } });
+      vis.forEach(function (f) { var r = f.p === 1 ? .25 : f.p === 8 ? .155 : .19; PIPS[f.p].forEach(function (c) { g.beginPath();
+        for (i = 0; i < 18; i++) { var t = i / 18 * 2 * PI, a = c[0] + Math.cos(t) * r, b = c[1] + Math.sin(t) * r, p = P([0, 1, 2].map(function (k) { return f.n[k] + f.u[k] * a + f.v[k] * b; })); g[i ? "lineTo" : "moveTo"](p[0], p[1]); } g.fill(); }); });
+      g.restore();
+    }
+    function shadow(x, y, s, a) {   // soft patch plus a pen scribble, as in the artwork
+      g.save(); g.translate(x, y); g.scale(s, s); g.globalAlpha = a; g.fillStyle = "rgba(14,38,27,.55)"; g.beginPath(); g.ellipse(0, 0, 74, 25, 0, 0, 2 * PI); g.fill();
+      g.strokeStyle = "#07130d"; g.lineWidth = 3.4; g.lineJoin = g.lineCap = "round"; g.beginPath(); g.moveTo(-62, 9);
+      [[-28, -11], [-38, 9], [0, -11], [-10, 9], [28, -10], [16, 9], [62, -7]].forEach(function (p) { g.lineTo(p[0], p[1]); }); g.stroke(); g.restore();
+    }
+    function stroke(x0, y0, cx, cy, x1, y1, w) {   // a tapered pen stroke
+      var nx = -(y1 - y0), ny = x1 - x0, l = Math.hypot(nx, ny) || 1; nx = nx / l * w; ny = ny / l * w;
+      g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(cx + nx, cy + ny, x1, y1); g.quadraticCurveTo(cx - nx, cy - ny, x0, y0); g.fill();
+    }
+
+    /* the throw: [time, ground x, ground y, height, peak of the arc leading here] */
+    var mode = "idle", t0 = 0, tw = 0, hits = [], shake = 0, zoom = 1, hov = 0, RELEASE = 430;
+    var D = [{ id: "die_a", at: [887, 1038], sh: 1228, lag: 0, ax: [1, .35, .3], yaw: .5 }, { id: "die_b", at: [1102, 1116], sh: 1281, lag: 70, ax: [.9, -.5, -.35], yaw: -.42 }];
+    api.roll = function (a, b) {
+      mode = "roll"; t0 = performance.now();
+      [a, b].forEach(function (v, i) { var d = D[i], j = Math.random() * 24 - 12;
+        d.q = mul(axis(0, 1, 0, d.yaw + (Math.random() - .5) * .3), UP[v]); d.turns = 3 + Math.random(); d.hit = 0;
+        d.path = [[RELEASE, d.at[0], d.sh + V.dice, d.sh - d.at[1] - 42, 0], [900, (i ? 1190 : 1030) + j, 505, 95, 230], [1190, (i ? 1180 : 930) + j, 700 + V.dice * .5, 0, 60], [1490, (i ? 1140 : 880) + j * .5, 930 + V.dice, 0, 125], [1700, i ? 1122 : 886, 1070 + V.dice, 0, 42], [1810, i ? 1118 : 888, 1085 + V.dice, 0, 8]]; });
+    };
+    api.win = function () { mode = "won"; tw = performance.now(); };
+    btnHover();
+    function btnHover() { var b = document.getElementById("dice"); b.addEventListener("pointerenter", function () { api.hover = 1; }); b.addEventListener("pointerleave", function () { api.hover = 0; }); }
+
+    function paw(side, now, t, w) {   // side -1 left, 1 right
+      var dy = Math.sin(now / 520 + side) * 6 + V.paw, dx = -side * V.inset, r = Math.sin(now / 610 + side * 2) * .008, sh = Math.sin(now / 62 + side) * hov * 9;
+      if (mode !== "idle") {
+        dy += keys(t, [[0, 0], [290, 85, out], [RELEASE, -215, inn], [640, -235, out], [1150, -70], [1900, -45]]);
+        r += side * keys(t, [[0, 0], [290, -.05, out], [RELEASE, .1, inn], [900, .12, out], [1500, .02]]);
+        dx += side * keys(t, [[0, 0], [290, -12, out], [RELEASE, 18, inn], [1200, 0]]);
+      }
+      if (mode === "won") { var k = out(clamp(w / 260)); dy += -k * (95 + 40 * Math.abs(Math.sin(w / 150))) * (1 - Math.max(0, V.inset) / 290); dx += side * k * Math.max(0, 105 - Math.abs(V.inset)); r += side * k * (.07 + .035 * Math.sin(w / 150)); }
+      dy += sh;
+      var im = side < 0 ? img.paw_left : img.paw_right, p = side < 0 ? L.paw_left : L.paw_right, cx = 1000 + side * 520, cy = 1650;
+      g.save(); g.translate(cx + dx, cy + dy); g.rotate(r); g.translate(-cx, -cy); g.drawImage(im, p[0], p[1]);
+      var lines = mode === "won" ? 1 : mode === "idle" ? hov : t > 330 && t < 760 ? 1 : 0;   // motion lines beside a moving paw
+      if (lines > .3) { g.fillStyle = "#050a08"; var m = function (x) { return side < 0 ? x : 2000 - x; }, f = Math.floor(now / 110) % 2 * 9;
+        stroke(m(460 - f), 1066, m(368 - f), 1130, m(383 - f), 1220, 7); stroke(m(352 - f), 1120, m(300 - f), 1178, m(325 - f), 1238, 7); }
+      g.restore();
+    }
+
+    var last = performance.now();
+    (function frame(now) {
+      if (!intro.isConnected) { removeEventListener("resize", layout); return; }
+      requestAnimationFrame(frame); if (!api.ready) return;
+      var dt = Math.min(50, now - last); last = now; hov += ((mode === "idle" ? api.hover : 0) - hov) * .12;
+      var t = mode === "idle" ? 0 : now - t0, w = mode === "won" ? now - tw : 0, k = V.s * V.d, boil = Math.floor(now / 120) % 5;
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(k, 0, 0, k, V.ox * V.d, V.oy * V.d);
+      var A = D.map(function (d, i) {
+        if (mode === "idle" || t < RELEASE + d.lag) {   // held in the air between the paws, being shaken
+          var j = Math.sin(now / 520 + i * 2.4) * 7 - Math.abs(Math.sin(now / 95 + i * 1.3)) * 26 * hov, dip = mode === "idle" ? 0 : keys(t, [[0, 0], [290, 62, out], [RELEASE + d.lag, 0, inn]]);
+          return { d: d, x: d.at[0], y: d.at[1] + V.dice + j + dip, gx: d.at[0], gy: d.sh + V.dice, s: 1, h: 110, r: Math.sin(now / 700 + i * 2) * .035 + Math.sin(now / 80 + i) * .07 * hov, art: 1 };
+        }
+        var u = Math.min(t - d.lag, 1810), p = d.path, n = 1; while (n < p.length - 1 && u > p[n][0]) n++;
+        if (d.hit < n - 1) { d.hit = n - 1; if (n - 1 < 4) { hits.push({ x: p[n - 1][1], y: p[n - 1][2] - p[n - 1][3] - (n === 2 ? 45 : -6), t: now, s: n === 2 ? 1.25 : .9 - n * .1 }); shake = Math.max(shake, n === 2 ? 9 : 8 - n); } }
+        var a = p[n - 1], b = p[n], f = clamp((u - a[0]) / (b[0] - a[0])), gy = mix(a[2], b[2], f), h = mix(a[3], b[3], f) + 4 * b[4] * f * (1 - f), s = .6 + .4 * (gy - 430) / 800;
+        if (n === 1) s = mix(1, .6 + .4 * (b[2] - 430) / 800, f);
+        if (mode === "won") { var hop = Math.abs(Math.sin(w / 210)) * 34 * Math.exp(-w / 420); h += hop; s *= 1 + .1 * out(clamp(w / 300)); }
+        var rest = Math.pow(1 - clamp((u - RELEASE) / (1700 - RELEASE)), 1.55);
+        return { d: d, x: mix(a[1], b[1], f), gx: mix(a[1], b[1], f), gy: gy, y: gy - h - 42 * s, s: s, h: h, q: mul(d.q, axis(d.ax[0], d.ax[1], d.ax[2], rest * d.turns * 2 * PI)) };
+      });
+      A.sort(function (a, b) { return a.gy - b.gy; });
+      A.forEach(function (o) { var c = o.art ? 0 : clamp(1 - o.h / 60); shadow(o.gx + (6 + 24 * c) * o.s, o.gy + 4 + 12 * c * o.s, o.s * (1 - Math.min(.35, o.h / 900) + .3 * c), Math.max(.3, 1 - o.h / 420)); });   // wider and offset once a die touches down
+      A.forEach(function (o) {
+        if (!o.art) return cube(o.x, o.y, o.s, o.q, mode === "won" || t > 1750 ? 1 : boil);
+        var im = img[o.d.id], p = L[o.d.id]; g.save(); g.translate(o.x, o.y); g.rotate(o.r); g.drawImage(im, p[0] - o.d.at[0], p[1] - o.d.at[1]); g.restore();
+      });
+      hits = hits.filter(function (h) { return now - h.t < 210; });   // little ink bursts where the dice strike
+      g.fillStyle = "#fff"; hits.forEach(function (h) { var e = (now - h.t) / 210, r0 = (58 + 40 * e) * h.s, r1 = r0 + 46 * (1 - e) * h.s;
+        for (var i = 0; i < 9; i++) { var a = PI + PI * i / 8, c = Math.cos(a), n = Math.sin(a) * .8; stroke(h.x + c * r0, h.y + n * r0, h.x + c * (r0 + r1) / 2, h.y + n * (r0 + r1) / 2, h.x + c * r1, h.y + n * r1, 7); } });
+      paw(-1, now, t, w); paw(1, now, t, w);
+      // the dog's own muzzle, nearest the eyes: it lifts with the throw and nods on a win
+      var sy = V.paw + V.low * .15 + Math.sin(now / 900) * 4 - (mode === "idle" ? hov * 8 : keys(t, [[0, 0], [290, -26, out], [560, 24, out], [1000, 6], [1700, 0]])) - (mode === "won" ? Math.abs(Math.sin(w / 150)) * 26 * Math.exp(-w / 800) : 0);
+      g.drawImage(img.snout_pov, L.snout_pov[0], L.snout_pov[1] + sy);
+      // the camera leans in with the throw and jolts when the dice hit
+      var z = mode === "idle" ? 1 : mode === "won" ? 1.05 : keys(t, [[0, 1], [290, 1.012], [900, 1.045, out], [1900, 1.03]]); zoom += (z - zoom) * Math.min(1, dt * .012); shake *= Math.pow(.99, dt);
+      scene.style.transform = "scale(" + zoom.toFixed(4) + ") translate(" + (Math.sin(now * .09) * shake * V.s).toFixed(2) + "px," + (Math.cos(now * .117) * shake * V.s).toFixed(2) + "px)";
+    })(last);
+    return api;
+  }
+
   /* ---- intro: two loaded dice. Every roll is a natural (7 or 11), the instant win on a first throw ---- */
   (function () {
     var intro = document.getElementById("intro"); if (!intro.classList.contains("show")) { intro.remove(); return; }
-    var PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 1, 2, 3, 5, 6, 7, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };   // the fourth face carries a lucky eight, never a four
-    var SHOW = { 1: [0, 0], 6: [0, 180], 2: [0, -90], 5: [0, 90], 3: [-90, 0], 4: [90, 0] };   // cube rotation that brings face n to the front
-    ["c1", "c2"].forEach(function (id) {
-      var c = document.getElementById(id);
-      for (var n = 1; n <= 6; n++) { var f = document.createElement("span"); f.className = "face f" + n + (n === 1 ? " one" : n === 4 ? " eight" : "");
-        for (var k = 0; k < 9; k++) { var d = document.createElement("i"); if (PIPS[n].indexOf(k) >= 0) d.className = "p"; f.appendChild(d); } c.appendChild(f); }
-    });
-    /* effects canvas: rotating light rays and rising sparks at rest, streaks during the throw, an explosion on the win */
-    var fxc = document.getElementById("fx"), g = fxc.getContext("2d"), FW2, FH2, parts = [], rings = [], mode = 0, ang = 0, boost = 0, fountain = 0;
+    var table = makeTable(intro);
+    /* effects canvas: a little gold dust at rest, confetti on the win */
+    var fxc = document.getElementById("fx"), g = fxc.getContext("2d"), FW2, FH2, parts = [], rings = [], mode = 0, fountain = 0;
     function fxsize() { var d = Math.min(devicePixelRatio || 1, 1.5); FW2 = innerWidth; FH2 = innerHeight; fxc.width = FW2 * d; fxc.height = FH2 * d; g.setTransform(d, 0, 0, d, 0, 0); }
     fxsize(); addEventListener("resize", fxsize);
     var COL = ["255,196,77", "255,196,77", "238,241,234", "53,217,154", "255,90,82"];
@@ -644,19 +751,9 @@ html.locked, html.locked body { overflow: hidden; }
     (function fxloop() {
       if (!intro.isConnected) return;
       g.clearRect(0, 0, FW2, FH2);
-      var cx = FW2 / 2, cy = FH2 / 2, R = Math.hypot(FW2, FH2);
-      boost += ((mode === 1 ? 1 : mode === 2 ? .45 : 0) - boost) * .06; ang += .0016 + boost * .05;
-      // light rays
-      for (var i = 0; i < 0; i++) {
-        var a = ang + i * 6.283 / 28, w = .035 + .02 * Math.sin(ang * 6 + i);
-        g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, R, a - w, a + w); g.closePath();
-        g.fillStyle = "rgba(" + (i % 7 === 0 ? "53,217,154" : i % 5 === 0 ? "255,90,82" : "255,196,77") + "," + (.022 + boost * .075) + ")"; g.fill();
-      }
-      var halo = g.createRadialGradient(cx, cy, 0, cx, cy, Math.min(FW2, FH2) * (.42 + boost * .25));
-      halo.addColorStop(0, "rgba(255,196,77," + (.13 + boost * .22) + ")"); halo.addColorStop(1, "rgba(255,196,77,0)"); g.fillStyle = halo; g.fillRect(0, 0, FW2, FH2);
-      // ambient sparks rise; during the throw they streak outward from the centre
+      var cx = FW2 / 2, cy = FH2 / 2, i;
+      // ambient sparks rise
       if (mode !== 1 && Math.random() < .1) spark(Math.random() * FW2, FH2 + 10, (Math.random() - .5) * .6, -1 - Math.random() * 2.2, 220, 1.5 + Math.random() * 2.5, COL[Math.floor(Math.random() * 3)]);
-      if (mode === 1) for (i = 0; i < 0; i++) { a = Math.random() * 6.283; var v = 14 + Math.random() * 22; spark(cx + Math.cos(a) * 60, cy + Math.sin(a) * 60, Math.cos(a) * v, Math.sin(a) * v, 34, 2, COL[i % 3]); }
       if (fountain > 0) { fountain--; for (i = 0; i < 4; i++) { var sd = i % 2 ? 1 : -1; spark(sd < 0 ? 0 : FW2, FH2, -sd * (5 + Math.random() * 12), -14 - Math.random() * 16, 90 + Math.random() * 50, 3 + Math.random() * 8, COL[i % COL.length]); } }
       for (i = parts.length - 1; i >= 0; i--) {
         var p = parts[i]; p.l--; if (p.l <= 0) { parts.splice(i, 1); continue; }
@@ -674,34 +771,31 @@ html.locked, html.locked body { overflow: hidden; }
     function enter() {
       if (done) return; done = true;
       try { sessionStorage.setItem("rolled", "1"); } catch (e) {}
-      intro.classList.add("open"); document.documentElement.classList.remove("locked"); if (window.__dice3d) window.__dice3d.out(); t0 = performance.now();
+      intro.classList.add("open"); document.documentElement.classList.remove("locked"); t0 = performance.now();
       try { window.dispatchEvent(new PointerEvent("pointerdown", { clientX: innerWidth / 2, clientY: innerHeight / 2 })); window.dispatchEvent(new PointerEvent("pointerup")); } catch (e) {}
       setTimeout(function () { intro.remove(); }, 1100);
     }
     intro.addEventListener("click", function (ev) {   // a click anywhere on the intro rolls, so a near miss on a die still counts
-      if (rolled || (ev.target.closest && ev.target.closest("#skip"))) return; rolled = true; dice.blur();
-      var ROLL = window.__dice3d ? 1900 : 1700;
+      if (rolled || !table.ready || (ev.target.closest && ev.target.closest("#skip"))) return; rolled = true; dice.blur();
+      var ROLL = table.ROLL;
       setTimeout(enter, ROLL + 2600);   // safety net: the site always opens after a roll, even if an effect fails
       var wins = [[1, 6], [6, 1], [2, 5], [5, 2], [5, 6], [6, 5]], w = wins[Math.floor(Math.random() * wins.length)], sum = w[0] + w[1];
-      intro.classList.add("rolling"); S.textContent = "…"; mode = 1;
-      
-      [["c1", w[0], 3, 2], ["c2", w[1], 2, 4]].forEach(function (a) {
-        var r = SHOW[a[1]]; document.getElementById(a[0]).style.transform = "rotateX(" + (r[0] + 360 * a[2]) + "deg) rotateY(" + (r[1] + 360 * a[3]) + "deg)";
-      });
-      T.textContent = "\u00a0"; var spin = 0;
-      if (window.__dice3d) window.__dice3d.roll(w[0], w[1]);
+      intro.classList.add("rolling"); S.textContent = ""; mode = 1;
+      T.textContent = "\u00a0"; table.roll(w[0], w[1]);
       setTimeout(function () {
         setTimeout(enter, 1300);
         try {
-        clearInterval(spin); T.textContent = String(sum); intro.classList.add("won"); mode = 2; burst(); fountain = 28; if (window.__dice3d) window.__dice3d.win();
+        T.textContent = String(sum); intro.classList.add("won"); mode = 2; burst(); fountain = 28; table.win();
           S.innerHTML = "<b>" + w[0] + " + " + w[1] + ". A natural: instant win.</b><br>The dice are loaded. The numbers on the next page are not.";
           try { window.dispatchEvent(new PointerEvent("pointerdown", { clientX: innerWidth / 2, clientY: innerHeight / 2 })); window.dispatchEvent(new PointerEvent("pointerup")); } catch (e) {}
         } catch (e) {}
       }, ROLL + 50);
     });
     document.getElementById("skip").addEventListener("click", enter);
+    if (matchMedia("(pointer: coarse)").matches) S.textContent = "Tap the dice.";
     dice.focus({ preventScroll: true });
-    setTimeout(function () { if (!window.__dice3d && !rolled) enter(); }, 7000);   // if the 3D dice never arrive, go straight to the site
+    table.onfail = function () { if (!rolled) enter(); };
+    setTimeout(function () { if (!table.ready) enter(); }, 7000);   // if the artwork never arrives, go straight to the site
   })();
 
   /* counter: 14M messages a second since page open */
@@ -824,171 +918,6 @@ html.locked, html.locked body { overflow: hidden; }
     last = performance.now(); requestAnimationFrame(frame);
   }
 })();
-</script>
-<script type="module">
-/* The intro dice, rendered in 3D: polished resin with engraved pips, studio reflections and real shadows.
-   If this fails to load, the CSS dice underneath are used instead. */
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
-
-const intro = document.getElementById("intro"), btn = document.getElementById("dice");
-if (intro && intro.isConnected && intro.classList.contains("show") && !intro.classList.contains("rolling")) { try { init(); } catch (e) { console.warn("3D dice unavailable", e); document.getElementById("skip").click(); } }
-
-function init() {
-  const canvas = document.createElement("canvas"); canvas.className = "d3"; canvas.setAttribute("aria-hidden", "true"); btn.appendChild(canvas);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.98;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  const scene = new THREE.Scene();
-  const pm = new THREE.PMREMGenerator(renderer);
-  { // a small studio of soft light panels for the dice to reflect
-    const env = new THREE.Scene(); env.background = new THREE.Color(0x1d2023);
-    const panel = (w, h, x, y, z, v) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(v, v, v), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); };
-    panel(9, 9, 0, 10, 0, 5); panel(7, 5, -9, 4, 5, 2.6); panel(7, 5, 9, 5, -4, 2.2); panel(12, 3, 0, 2.5, 10, 1.4);
-    scene.environment = pm.fromScene(env, 0.05).texture;
-  }
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 60), camHome = new THREE.Vector3(0, 4.3, 8.3);
-  function size() { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < 520 ? 44 : 32; camera.updateProjectionMatrix(); }
-  size(); addEventListener("resize", size);
-
-  const key = new THREE.DirectionalLight(0xfff4e0, 1.5); key.position.set(3.5, 9, 4.5); key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 5; key.shadow.bias = -0.0004;
-  Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 30 }); scene.add(key);
-  const rim = new THREE.DirectionalLight(0x35d99a, 0.2); rim.position.set(-6, 3, -4); scene.add(rim);
-  const rim2 = new THREE.DirectionalLight(0xff5a52, 0.15); rim2.position.set(6, 2, -5); scene.add(rim2);
-  const glow = new THREE.PointLight(0xffc44d, 0, 14, 1.6); glow.position.set(0, 1.6, 0.6); scene.add(glow);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.55 }));
-  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-
-  /* face textures: a colour map and a bump map, so the pips are drilled into the surface */
-  const LAY = {
-    1: [[.5, .5]], 2: [[.27, .27], [.73, .73]], 3: [[.25, .25], [.5, .5], [.75, .75]],
-    5: [[.26, .26], [.74, .26], [.5, .5], [.26, .74], [.74, .74]],
-    6: [[.28, .23], [.28, .5], [.28, .77], [.72, .23], [.72, .5], [.72, .77]],
-    8: [[.24, .23], [.5, .23], [.76, .23], [.35, .5], [.65, .5], [.24, .77], [.5, .77], [.76, .77]]   // a lucky eight where a four would be
-  };
-  function face(n) {
-    const S = 512, c = document.createElement("canvas"), b = document.createElement("canvas"); c.width = c.height = b.width = b.height = S;
-    const g = c.getContext("2d"), h = b.getContext("2d");
-    const base = g.createRadialGradient(S * .36, S * .3, 30, S / 2, S / 2, S * .85); base.addColorStop(0, "#f8f7f3"); base.addColorStop(1, "#eeece6");
-    g.fillStyle = base; g.fillRect(0, 0, S, S);
-    h.fillStyle = "#fff"; h.fillRect(0, 0, S, S);
-    const r = (n === 1 ? .115 : n === 8 ? .07 : .082) * S;
-    LAY[n].forEach(([u, v]) => {
-      const x = u * S, y = v * S;
-      g.fillStyle = "#15161a"; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();   // one flat colour for every pip
-      const bg = h.createRadialGradient(x, y, r * .55, x, y, r * 1.12); bg.addColorStop(0, "#000"); bg.addColorStop(1, "#fff");
-      h.fillStyle = bg; h.beginPath(); h.arc(x, y, r * 1.12, 0, 6.283); h.fill();
-    });
-    const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
-    return new THREE.MeshPhysicalMaterial({ map, bumpMap: new THREE.CanvasTexture(b), bumpScale: 1.6, roughness: 0.42, clearcoat: 0.45, clearcoatRoughness: 0.38, envMapIntensity: 0.6, ior: 1.45 });
-  }
-  const mats = [3, 8, 1, 6, 2, 5].map(face);   // +x, -x, +y, -y, +z, -z: opposite faces still pair up as on a real die
-  const geo = new THREE.BoxGeometry(1, 1, 1, 18, 18, 18);
-  { // round the edges: pull every vertex onto a sphere of radius R around the nearest point of an inner box
-    const R = 0.16, h = 0.5 - R, pos = geo.attributes.position, nor = geo.attributes.normal, v = new THREE.Vector3(), c = new THREE.Vector3(), cl = x => Math.max(-h, Math.min(h, x));
-    for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i); c.set(cl(v.x), cl(v.y), cl(v.z)); v.sub(c).normalize(); nor.setXYZ(i, v.x, v.y, v.z); pos.setXYZ(i, c.x + v.x * R, c.y + v.y * R, c.z + v.z * R); }
-  }
-  const E = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z));
-  const UP = { 1: E(0, 0, 0), 6: E(Math.PI, 0, 0), 2: E(-Math.PI / 2, 0, 0), 5: E(Math.PI / 2, 0, 0), 3: E(0, 0, Math.PI / 2) };   // rotation that puts each value on top
-  const dice = [-1, 1].map((side, i) => {
-    const m = new THREE.Mesh(geo, mats); m.castShadow = true; m.position.set(side * .86, .5, i ? -.12 : .1); m.quaternion.copy(E(0, i ? -.42 : .3, 0)).multiply(UP[i ? 5 : 6]); /* lying flat on the table */ scene.add(m);
-    return { m, side, ph: i * 2.1, q0: new THREE.Quaternion(), q1: new THREE.Quaternion(), p0: new THREE.Vector3(), p1: new THREE.Vector3(), axis: new THREE.Vector3(), turns: 4 };
-  });
-
-  /* extras for the throw: ghost trails, impact sparks and shock rings on the table */
-  const ghostMat = new THREE.MeshBasicMaterial({ color: 0xffc44d, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
-  const TRAIL = 7, ghosts = dice.map(() => Array.from({ length: TRAIL }, (_, k) => {
-    const g = new THREE.Mesh(geo, ghostMat.clone()); g.visible = false; g.scale.setScalar(1 - k * .05); scene.add(g); return g; }));
-  const hist = dice.map(() => []);
-  const NS = 420, sp = new Float32Array(NS * 3), sv = new Float32Array(NS * 3), sGeo = new THREE.BufferGeometry(); sGeo.setAttribute("position", new THREE.BufferAttribute(sp, 3));
-  const sparks = new THREE.Points(sGeo, new THREE.PointsMaterial({ color: 0xffd98a, size: .075, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); scene.add(sparks);
-  const shock = [0, 1, 2].map(i => { const r = new THREE.Mesh(new THREE.RingGeometry(.975, 1, 128), new THREE.MeshBasicMaterial({ color: i === 1 ? 0x35d99a : 0xffc44d, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
-    r.rotation.x = -Math.PI / 2; r.position.y = .02 + i * .004; scene.add(r); return r; });
-  function impact(power) {
-    for (let i = 0; i < NS; i++) { const a = Math.random() * 6.283, v = (1 + Math.random() * 4) * power, d = dice[i % 2].m.position;
-      sp[i * 3] = d.x; sp[i * 3 + 1] = .08; sp[i * 3 + 2] = d.z; sv[i * 3] = Math.cos(a) * v; sv[i * 3 + 1] = (.8 + Math.random() * 4) * power; sv[i * 3 + 2] = Math.sin(a) * v; }
-    sparks.material.opacity = .8 * power; shock[0].userData.t = 0; shock[0].material.opacity = .45; flash = .12 * power;
-  }
-
-  let mode = "idle", t0 = 0, tw = 0, hover = 0, hoverT = 0, px = 0, py = 0, flash = 0, hit = 0, last = performance.now();
-  btn.addEventListener("pointerenter", () => hoverT = 1); btn.addEventListener("pointerleave", () => hoverT = 0);
-  addEventListener("pointermove", e => { px = e.clientX / innerWidth - .5; py = e.clientY / innerHeight - .5; }, { passive: true });
-  const D = 1900, LAND = .7, tmpQ = new THREE.Quaternion(), spinQ = new THREE.Quaternion(), yawQ = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), helix = new THREE.Vector3();
-  const smooth = x => x * x * (3 - 2 * x);
-  window.__dice3d = {
-    roll(a, b) {
-      mode = "roll"; t0 = performance.now(); hit = 0;
-      dice.forEach((d, i) => {
-        d.q0.copy(d.m.quaternion); d.p0.copy(d.m.position);
-        d.q1.copy(E(0, (Math.random() - .5) * .9, 0)).multiply(UP[i ? b : a]);
-        d.p1.set(d.side * (.8 + Math.random() * .1), .5, (Math.random() - .5) * .4);
-        d.axis.set(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize(); d.turns = 3 + Math.random() * 1.5;
-      });
-    },
-    win() { mode = "won"; tw = performance.now(); },
-    out() { mode = "out"; }
-  };
-  btn.classList.add("three");
-
-  (function frame(now) {
-    if (!intro.isConnected) { renderer.dispose(); pm.dispose(); delete window.__dice3d; return; }
-    const t = now / 1000, dt = Math.min(.05, (now - last) / 1000); last = now; hover += (hoverT - hover) * .08;
-    let shake = 0, fov = camera.aspect < .8 ? 44 : 32, orbit = 0, lift = 0, trail = 0, look = null; glow.intensity *= .9;
-    if (mode === "idle") {
-      dice.forEach(d => { d.m.position.y = .5 + hover * .14 * (1 + Math.sin(t * 5 + d.ph) * .25); });
-    } else if (mode === "roll") {
-      const u = Math.min(1, (now - t0) / D);
-      if (u < .12) {                                            // 1. charge: they rattle on the table and heat up
-        const c = u / .12;
-        dice.forEach(d => { d.m.position.set(d.p0.x, .5, d.p0.z); d.m.scale.setScalar(1 - smooth(c) * .05); });   // a breath before the throw
-        fov -= 1.5 * smooth(c);
-      } else if (u < LAND) {                                    // 2. launch: a double helix up through slow motion at the top
-        const f = (u - .12) / (LAND - .12), x = 2 * f - 1, pr = f;
-        const th = 0, rad = .84 - .1 * Math.sin(pr * Math.PI), back = smooth(Math.max(0, (pr - .78) / .22));
-        dice.forEach(d => {
-          helix.set(d.side * rad * Math.cos(th), .5 + 4 * 2.9 * pr * (1 - pr), d.p0.z);
-          d.m.position.lerpVectors(helix, d.p1, back); d.m.position.y = helix.y; d.m.scale.setScalar(.95 + .05 * pr);
-          spinQ.setFromAxisAngle(d.axis, Math.pow(1 - pr * .8, 1.4) * d.turns * 6.283); tmpQ.copy(d.q1).multiply(spinQ);
-          d.m.quaternion.slerpQuaternions(d.q0, tmpQ, Math.min(1, f / .1));
-        });
-        lift = Math.sin(pr * Math.PI) * 1.1;
-        fov += 4 * Math.sin(pr * Math.PI);
-        glow.intensity = 10 * Math.sin(pr * Math.PI);
-      } else {                                                  // 3. slam, two bounces, settle
-        if (!hit) { hit = 1; impact(1); }
-        const g = (u - LAND) / (1 - LAND), h = g < .55 ? 4 * .42 * (g / .55) * (1 - g / .55) : g < .85 ? 4 * .08 * ((g - .55) / .3) * (1 - (g - .55) / .3) : 0, e = 1 - Math.pow(1 - g, 3);
-        dice.forEach(d => {
-          d.m.position.set(d.p1.x, .5 + h, d.p1.z); d.m.scale.setScalar(1);
-          spinQ.setFromAxisAngle(d.axis, Math.pow(.2, 1.4) * (1 - e) * d.turns * 6.283); d.m.quaternion.copy(d.q1).multiply(spinQ);
-        });
-        shake = Math.exp(-g * 9) * .1; fov += 2.5 * Math.exp(-g * 6);
-      }
-    } else {
-      const w = (now - tw) / 1000, k = 1 - Math.exp(-w * 5);
-      dice.forEach(d => {
-        yawQ.setFromAxisAngle(Y, (1 - Math.exp(-w * .8)) * .5 * d.side); d.m.quaternion.copy(yawQ).multiply(d.q1); d.m.scale.setScalar(1);   // top face stays up while they turn
-        d.m.position.set(d.p1.x, .5, d.p1.z);
-      });
-      glow.intensity = 20 * k * (0.9 + 0.1 * Math.sin(w * 2.2));
-      fov -= 2.5 * k; lift = k * 2.8; look = -k * .25;   // rise to show the winning faces on top
-      mats.forEach(m => m.envMapIntensity = 0.6 + k * .35);
-    }
-    // impact sparks and shock rings
-    if (sparks.material.opacity > .01) {
-      for (let i = 0; i < NS; i++) { sv[i * 3 + 1] -= 16 * dt; sp[i * 3] += sv[i * 3] * dt; sp[i * 3 + 1] = Math.max(.03, sp[i * 3 + 1] + sv[i * 3 + 1] * dt); sp[i * 3 + 2] += sv[i * 3 + 2] * dt; }
-      sGeo.attributes.position.needsUpdate = true; sparks.material.opacity *= .965;
-    }
-    shock.forEach(r => { if (r.material.opacity > .01) { r.userData.t += dt; const q = Math.max(0, r.userData.t); r.scale.setScalar(.6 + q * 5); if (q > 0) r.material.opacity *= .95; r.visible = q > 0; } else r.visible = false; });
-    if (flash > .01) { glow.intensity += 120 * flash; flash *= .88; }
-    camera.fov += (fov - camera.fov) * .16; camera.updateProjectionMatrix();
-    const cx = Math.sin(orbit) * camHome.z, cz = Math.cos(orbit) * camHome.z;
-    camera.position.set(cx + px * .6 + (Math.random() - .5) * shake, camHome.y + lift - py * .4 + (Math.random() - .5) * shake, cz + (Math.random() - .5) * shake);
-    camera.lookAt(0, .55 + (look === null ? lift * .55 : look), 0);
-    renderer.render(scene, camera);
-    requestAnimationFrame(frame);
-  })(performance.now());
-}
 </script>
 </body>
 </html>

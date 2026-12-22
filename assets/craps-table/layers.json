@@ -1,0 +1,112 @@
+{
+  "canvas": {
+    "width": 2000,
+    "height": 1500
+  },
+  "units": "px, origin top-left of canvas",
+  "layers": [
+    {
+      "name": "background_table",
+      "file": "background_table.png",
+      "x": 0,
+      "y": 0,
+      "width": 2000,
+      "height": 1500,
+      "z": 0
+    },
+    {
+      "name": "die_a",
+      "file": "die_a.png",
+      "trimmed": "trimmed/die_a.png",
+      "x": 796,
+      "y": 947,
+      "width": 182,
+      "height": 183,
+      "z": 1,
+      "cut_by_canvas": []
+    },
+    {
+      "name": "die_b",
+      "file": "die_b.png",
+      "trimmed": "trimmed/die_b.png",
+      "x": 1009,
+      "y": 1034,
+      "width": 187,
+      "height": 165,
+      "z": 2,
+      "cut_by_canvas": []
+    },
+    {
+      "name": "paw_left",
+      "file": "paw_left.png",
+      "trimmed": "trimmed/paw_left.png",
+      "x": -50,
+      "y": 1094,
+      "width": 805,
+      "height": 806,
+      "z": 3,
+      "cut_by_canvas": [
+        "bottom"
+      ],
+      "in_canvas": {
+        "x": 311,
+        "y": 1094,
+        "width": 444,
+        "height": 406
+      },
+      "bleed": {
+        "bottom": 400
+      }
+    },
+    {
+      "name": "paw_right",
+      "file": "paw_right.png",
+      "trimmed": "trimmed/paw_right.png",
+      "x": 1249,
+      "y": 1098,
+      "width": 741,
+      "height": 802,
+      "z": 4,
+      "cut_by_canvas": [
+        "bottom"
+      ],
+      "in_canvas": {
+        "x": 1249,
+        "y": 1098,
+        "width": 424,
+        "height": 402
+      },
+      "bleed": {
+        "bottom": 400
+      }
+    },
+    {
+      "name": "snout_tip",
+      "file": "snout_tip.png",
+      "trimmed": "trimmed/snout_tip.png",
+      "x": 786,
+      "y": -300,
+      "width": 440,
+      "height": 452,
+      "z": 5,
+      "cut_by_canvas": [
+        "top"
+      ],
+      "in_canvas": {
+        "x": 815,
+        "y": 0,
+        "width": 383,
+        "height": 152
+      },
+      "bleed": {
+        "top": 300
+      }
+    }
+  ],
+  "notes": {
+    "x/y/width/height": "where the trimmed file goes; can fall outside the canvas for layers with bleed",
+    "in_canvas": "the part of that layer visible in the original composite",
+    "bleed": "extra px drawn past the canvas edge, trimmed files only",
+    "file": "full-size file, always placed at 0,0, no bleed; cut_by_canvas lists its flat edges"
+  }
+}
