@@ -12,7 +12,7 @@
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/" } }</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js" crossorigin>
 <link rel="preload" href="assets/beagle/beagle.glb" as="fetch" crossorigin>
-<script type="module" src="assets/beagle/stage.js"></script>
+<script type="module" src="assets/beagle/stage.js?v=2"></script>   <!-- raise v whenever stage.js changes, so a cached copy never meets a newer page -->
 <style>
 /* Layout idea: a trading terminal at night. The hero is a dark stage with a dot-matrix beagle (assets/beagle/stage.js);
    below it every entry is a row on the tape: ticker, the measured number set huge, then the story. One theme, by choice. */
@@ -26,6 +26,8 @@
   --bid: #35d99a;
   --ask: #ff5a52;
   --gold: #ffc44d;
+  --copy: #cfd6d2;
+  --hot: #ffc44d;   /* links and hovered text */
   --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
   --body: "Hanken Grotesk", -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: "Martian Mono", ui-monospace, Menlo, Consolas, monospace;
@@ -33,7 +35,7 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; background: var(--night); }
 body { margin: 0; background: var(--night); color: var(--ink); font: 400 17px/1.6 var(--body); overflow-x: hidden; }
-a { color: var(--gold); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a { color: var(--hot); text-underline-offset: 4px; text-decoration-thickness: 1px; }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
 ::selection { background: var(--gold); color: var(--night); }
 .wrap { max-width: 1180px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 44px); }
@@ -96,13 +98,13 @@ h2 { font: 800 clamp(30px, 4.6vw, 54px)/1 var(--display); text-transform: upperc
 .fig { font: 900 clamp(52px, 8.6vw, 118px)/0.88 var(--display); letter-spacing: -0.01em; color: var(--ink); font-variant-numeric: tabular-nums; transition: color .3s; overflow-wrap: anywhere; }
 .fig small { font-size: .5em; font-weight: 800; color: var(--muted); letter-spacing: 0.02em; }
 .fig .up { color: var(--bid); } .fig .dn { color: var(--ask); }
-.row:hover .fig { color: var(--gold); }
+.row:hover .fig { color: var(--hot); }
 .unit { font: 400 12px/1.6 var(--mono); color: var(--muted); margin-top: 14px; max-width: 34ch; }
 .row h3 { font: 600 clamp(21px, 2.3vw, 27px)/1.2 var(--body); letter-spacing: -0.01em; margin: 0 0 6px; text-wrap: balance; }
 .where { font: 400 12px/1.6 var(--mono); color: var(--muted); margin: 0 0 14px; }
-.row p { margin: 0 0 12px; max-width: 60ch; color: #cfd6d2; }
+.row p { margin: 0 0 12px; max-width: 60ch; color: var(--copy); }
 .row ul { list-style: none; margin: 4px 0 14px; padding: 0; max-width: 60ch; }
-.row li { position: relative; padding: 9px 0 9px 26px; border-top: 1px solid var(--rule); color: #cfd6d2; }
+.row li { position: relative; padding: 9px 0 9px 26px; border-top: 1px solid var(--rule); color: var(--copy); }
 .row li::before { content: "✓"; position: absolute; left: 0; color: var(--bid); font: 500 13px/1.9 var(--mono); }
 .links { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; margin-top: 16px; }
 .stack { font: 400 12px/1.7 var(--mono); color: var(--muted); flex-basis: 100%; }
@@ -126,14 +128,14 @@ h2 { font: 800 clamp(30px, 4.6vw, 54px)/1 var(--display); text-transform: upperc
 .kit div { padding: 26px 22px 30px 0; border-right: 1px solid var(--rule); margin-right: 22px; }
 .kit div:last-child { border-right: 0; margin-right: 0; }
 .kit h4 { font: 500 12px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
-.kit p { margin: 0; color: #cfd6d2; font-size: 16px; }
+.kit p { margin: 0; color: var(--copy); font-size: 16px; }
 
 /* ---------- contact ---------- */
-.end { margin-top: clamp(64px, 9vw, 120px); border-top: 1px solid var(--rule); background: var(--panel); padding: clamp(56px, 8vw, 110px) 0 34px; }
+.end { margin-top: clamp(64px, 9vw, 120px); padding: clamp(56px, 8vw, 110px) 0 34px; }
 .end h2 { font-size: clamp(54px, 12vw, 168px); font-weight: 900; line-height: .86; }
 .end h2 a { color: var(--ink); text-decoration: none; background: linear-gradient(var(--gold), var(--gold)) 0 100% / 0 .09em no-repeat; transition: background-size .45s cubic-bezier(.16,1,.3,1), color .3s; }
-.end h2 a:hover { color: var(--gold); background-size: 100% .09em; }
-.end p { max-width: 52ch; color: #cfd6d2; margin: 26px 0 0; }
+.end h2 a:hover { color: var(--hot); background-size: 100% .09em; }
+.end p { max-width: 52ch; color: var(--copy); margin: 26px 0 0; }
 .end .fine { display: flex; flex-wrap: wrap; gap: 8px 30px; justify-content: space-between; margin-top: clamp(50px, 7vw, 90px); font: 400 12px/1.6 var(--mono); color: var(--muted); }
 
 /* ---------- credits: licences such as CC BY need these to stay visible ---------- */
@@ -142,6 +144,28 @@ h2 { font: 800 clamp(30px, 4.6vw, 54px)/1 var(--display); text-transform: upperc
 .credits ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font: 400 13px/1.6 var(--body); letter-spacing: .02em; }
 .credits a { color: inherit; text-decoration-color: rgba(138,151,156,.45); transition: color .25s; }
 .credits a:hover, .credits a:focus-visible { color: var(--ink); text-decoration-color: currentColor; }
+
+/* ---------- daylight: everything under the hero sits on a looping sky and ends on a grassy hill ---------- */
+.sky { --ink: #12212a; --copy: #1c303a; --muted: #2b4550; --rule: rgba(18,33,42,.24); --bid: #07543a; --ask: #a01c16; --hot: #8a3a00;
+  position: relative; isolation: isolate; color: var(--ink); background: #a5d1db; background-image: linear-gradient(180deg, #0c1216, #24485a 90px, rgba(98,152,173,.75) 180px, rgba(165,209,219,0) 290px), url("assets/sky/sky_tile.webp");
+  background-size: 100% 290px, 100% auto; background-repeat: no-repeat, repeat-y; background-position: 0 0; }   /* #a5d1db is the top edge of grass_footer.webp */
+.sky main { padding-top: clamp(130px, 12vw, 180px); }
+.sky::before { content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none; background: linear-gradient(90deg, rgba(165,209,219,0), rgba(165,209,219,.7) 14%, rgba(165,209,219,.7) 86%, rgba(165,209,219,0));
+  -webkit-mask-image: linear-gradient(180deg, transparent 200px, #000 420px, #000 calc(100% - 260px), var(--foot, #000)); mask-image: linear-gradient(180deg, transparent 200px, #000 420px, #000 calc(100% - 260px), var(--foot, #000)); }   /* quiets the clouds behind the words */
+.sky a:focus-visible { outline-color: var(--ink); }
+.sky .btn.live:hover { color: #fff; }
+.sky .credits a { text-decoration-color: currentColor; }
+.sky .row.shot { --ink: #eef1ea; --copy: #cfd6d2; --muted: #b4bfc2; --rule: #1c272d; --bid: #35d99a; --ask: #ff5a52; --hot: #ffc44d; color: var(--ink); }   /* this entry keeps its dark screenshot */
+.end { position: relative; isolation: isolate; padding-bottom: calc(33vw + 24px); }   /* room for the whole hill under the words */
+.end::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; z-index: -1; aspect-ratio: 16 / 9; background: url("assets/sky/grass_footer.webp") bottom center / 100% auto no-repeat;
+  -webkit-mask-image: linear-gradient(180deg, transparent 20%, #000 40%); mask-image: linear-gradient(180deg, transparent 20%, #000 40%); }   /* its own sky fades into the tile; the hill starts at 42% */
+@media (min-width: 1100px) {   /* wide enough for the small print to stand on the dark grass */
+  .sky::before { --foot: transparent; bottom: 70vw; }
+  .end { padding-bottom: 34px; }
+  .end::before { background-image: linear-gradient(0deg, rgba(10,38,20,.4), rgba(10,38,20,.34) 22%, rgba(10,38,20,0) 40%), url("assets/sky/grass_footer.webp"); }
+  .end .fine { margin-top: calc(31vw - 130px); }
+  .end .fine, .end .credits { --ink: #fff; --muted: #f1f6ea; --rule: rgba(255,255,255,.3); --hot: #ffdf9a; }
+}
 
 /* ---------- intro: roll to enter ---------- */
 #intro { position: fixed; inset: 0; z-index: 15; display: none; place-items: center; text-align: center; overflow: hidden; }
@@ -195,7 +219,7 @@ html.locked, html.locked body { overflow: hidden; }
 .row:hover .tick::after { transform: scaleX(1); }
 .kit div { transition: background .3s, transform .3s; }
 .kit div:hover { transform: translateY(-4px); }
-.kit div:hover h4 { color: var(--gold); }
+.kit div:hover h4 { color: var(--hot); }
 @media (pointer: coarse) { #cur { display: none; } }
 
 @media (max-width: 760px) {
@@ -280,6 +304,7 @@ html.locked, html.locked body { overflow: hidden; }
   </div>
 </div>
 
+<div class="sky">
 <main>
   <section id="work"><div class="wrap">
     <div class="head"><h2>Client work</h2><span>01 entry · shipped to real users</span></div>
@@ -456,6 +481,7 @@ html.locked, html.locked body { overflow: hidden; }
     </section>
   </div>
 </footer>
+</div>
 
 <script>
 (function () {
