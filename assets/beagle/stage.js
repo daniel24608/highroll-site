@@ -120,7 +120,7 @@ const DOT = /* glsl */`
     vec3 vn = normalize(normalMatrix * n); float face = dot(vn, normalize(-mv.xyz));
     float key = clamp(dot(vn, normalize(vec3(-.55, .7, .6))) * .5 + .5, 0., 1.), rim = pow(1. - clamp(face, 0., 1.), 3.);
     float tone = smoothstep(.02, .72, aLook.x);
-    float light = tone * (.1 + .56 * key * key) + rim * .32 + .075;
+    float light = tone * (.1 + .56 * key * key) + (1. - tone) * .12 * key * key + rim * .46 + .165;
     float ink = clamp((1. - tone) * .72 + (1. - key * key) * .36 + rim * .5, 0., 1.);   // by day: dark dots, densest on dark markings and in shadow
     vGlow = g;
     float show = mix(1., step(.02, face), k);
@@ -220,7 +220,7 @@ function createStage(canvas, hero) {
 
   /* framing: right of the text on wide screens, under it on narrow ones */
   function frame() {
-    const w = hero.clientWidth, h = hero.clientHeight, wide = w > 760, dpr = Math.min(devicePixelRatio || 1, 2);
+    const w = hero.clientWidth, h = hero.clientHeight, wide = !matchMedia("(max-width: 760px), (max-width: 1100px) and (max-aspect-ratio: 1/1)").matches, dpr = Math.min(devicePixelRatio || 1, 2);
     renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
     const boxW = wide ? w * 0.46 : w * 0.92, boxH = wide ? Math.min(h * 0.74, 860) : Math.min(h * 0.5, w * 1.05);
     const cx = wide ? w * 0.765 : w * 0.5, cy = wide ? h * 0.52 : h - boxH * 0.53, unit = Math.min(boxW / (2 * girth), boxH / 2.05);
